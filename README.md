@@ -8,6 +8,15 @@ Check public npm releases with deps.dev release metadata and OSV advisories. The
 gh dependency-pulse check npm is-number --version 7.0.0 --json
 ```
 
+Set project defaults for `check` in `.gh-dependency-pulse.cue`:
+
+```cue
+minAgeDays: 30
+format: "json"
+```
+
+Inside Git, the CLI uses the nearest config through the Git boundary. Outside Git, it checks the current directory. Explicit flags override file defaults.
+
 ```sh
 flyb validate --config doc/design-meta
 flyb generate markdown --config doc/design-meta

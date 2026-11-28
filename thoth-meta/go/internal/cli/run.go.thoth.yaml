@@ -11,10 +11,12 @@ meta:
     - fmt
     - github.com/flarebyte/gh-dependency-pulse/internal/check
     - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - github.com/flarebyte/gh-dependency-pulse/internal/projectconfig
     - github.com/flarebyte/gh-dependency-pulse/internal/provider
     - github.com/spf13/cobra
     - io
     - net/http
+    - os
     - strconv
     - time
   language: go

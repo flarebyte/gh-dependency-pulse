@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strconv"
 	"time"
 
 	"github.com/flarebyte/gh-dependency-pulse/internal/check"
 	"github.com/flarebyte/gh-dependency-pulse/internal/ecosystem"
+	"github.com/flarebyte/gh-dependency-pulse/internal/projectconfig"
 	"github.com/flarebyte/gh-dependency-pulse/internal/provider"
 	"github.com/spf13/cobra"
 )
@@ -67,8 +69,8 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, tran
 	cmd.SetHelpFunc(func(*cobra.Command, []string) { code = writeExit(stdout, checkUsage) })
 	flags := cmd.Flags()
 	flags.StringVar(&version, "version", "", "Exact release version")
-	flags.StringVar(&format, "format", "markdown", "Output format")
-	flags.StringVar(&minimumAge, "min-age-days", "14", "Minimum age in days")
+	flags.StringVar(&format, "format", "", "Output format")
+	flags.StringVar(&minimumAge, "min-age-days", "", "Minimum age in days")
 	flags.BoolVar(&jsonAlias, "json", false, "Emit JSON")
 	// Flag errors can embed unchecked command-line text.
 	cmd.SetFlagErrorFunc(func(*cobra.Command, error) error {
@@ -86,12 +88,25 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, tran
 		if flags.Changed("version") && !descriptor.ValidVersion(version) {
 			return fmt.Errorf("--version requires an exact npm release version")
 		}
-		age, err := strconv.Atoi(minimumAge)
-		if err != nil || age < 0 {
-			return fmt.Errorf("--min-age-days requires a nonnegative integer")
+		cwd, err := os.Getwd()
+		if err != nil {
+			return fmt.Errorf("could not determine the working directory for project defaults")
+		}
+		defaults, err := projectconfig.Load(cwd)
+		if err != nil {
+			return err
+		}
+		age := defaults.MinAgeDays
+		if flags.Changed("min-age-days") {
+			age, err = strconv.Atoi(minimumAge)
+			if err != nil || age < 0 {
+				return fmt.Errorf("--min-age-days requires a nonnegative integer")
+			}
 		}
 		if jsonAlias && !flags.Changed("format") {
 			format = "json"
+		} else if !flags.Changed("format") {
+			format = defaults.Format
 		}
 		if (format != "json" && format != "markdown") || (jsonAlias && format != "json") {
 			return fmt.Errorf("check requires markdown or json output with compatible formatting flags")

@@ -4,6 +4,8 @@ meta:
     - TestCheckCLI
     - TestCheckDefaultVersionAndAdvisoryOutput
     - TestCheckInvalidUsageNeverCallsProviders
+    - TestCheckProjectDefaults
+    - TestInvalidProjectDefaultsBlockCheckAndKeepHelpAvailable
     - TestOutputFailure
     - TestRun
   import_files_list:
@@ -13,6 +15,7 @@ meta:
     - errors
     - io
     - net/http
+    - os
     - reflect
     - strings
     - testing

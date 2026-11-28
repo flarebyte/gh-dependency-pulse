@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -182,5 +183,82 @@ func TestCheckDefaultVersionAndAdvisoryOutput(t *testing.T) {
 	}
 	if strings.Contains(out, "AGE") || strings.Contains(out, "unsafe") || strings.ContainsRune(out, '\x1b') {
 		t.Errorf("unexpected age reason or unsafe title in %q", out)
+	}
+}
+
+func TestCheckProjectDefaults(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := os.WriteFile(".gh-dependency-pulse.cue", []byte("minAgeDays: 30\nformat: \"json\"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	transport := fixtureTransport(func(req *http.Request) (*http.Response, error) {
+		body := `{}`
+		status := http.StatusOK
+		switch req.URL.Path {
+		case "/v3/systems/NPM/packages/example/versions/1.2.3":
+			body = `{"versionKey":{"system":"NPM","name":"example","version":"1.2.3"},"publishedAt":"2025-01-01T00:00:00Z"}`
+		case "/v3/systems/NPM/packages/example":
+			status = http.StatusNotFound
+		case "/v1/query":
+		default:
+			t.Fatalf("unexpected provider path: %s", req.URL.Path)
+		}
+		return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+	now := func() time.Time { return time.Date(2025, 1, 15, 0, 0, 0, 0, time.UTC) }
+	for _, tc := range []struct {
+		name     string
+		flags    []string
+		code     int
+		fragment string
+	}{
+		{"file defaults", nil, 1, `"status":"review"`},
+		{"zero overrides file", []string{"--min-age-days", "0"}, 0, `"status":"pass"`},
+		{"markdown overrides file", []string{"--format", "markdown"}, 1, "Status: review"},
+		{"both explicit values", []string{"--min-age-days", "0", "--format", "markdown"}, 0, "Status: pass"},
+		{"equivalent JSON switches", []string{"--format", "json", "--json"}, 1, `"status":"review"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			args := append([]string{"check", "npm", "example", "--version", "1.2.3"}, tc.flags...)
+			code := run(context.Background(), args, &stdout, &stderr, transport, now)
+			if code != tc.code || !strings.Contains(stdout.String(), tc.fragment) || stderr.Len() != 0 {
+				t.Fatalf("exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+			}
+		})
+	}
+
+	if err := os.WriteFile(".gh-dependency-pulse.cue", []byte(`format: "markdown"`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	code := run(context.Background(), []string{"check", "npm", "example", "--version", "1.2.3", "--json"}, &stdout, &stderr, transport, now)
+	if code != 0 || !strings.Contains(stdout.String(), `"status":"pass"`) || stderr.Len() != 0 {
+		t.Fatalf("JSON alias did not override the file format: exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestInvalidProjectDefaultsBlockCheckAndKeepHelpAvailable(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := os.WriteFile(".gh-dependency-pulse.cue", []byte(`format: "table"`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	transport := fixtureTransport(func(*http.Request) (*http.Response, error) {
+		t.Fatal("provider called with invalid configuration")
+		return nil, nil
+	})
+	var stdout, stderr bytes.Buffer
+	args := []string{"check", "npm", "example", "--min-age-days", "0", "--format", "json"}
+	if code := run(context.Background(), args, &stdout, &stderr, transport, time.Now); code != 2 ||
+		stdout.Len() != 0 || !strings.Contains(stderr.String(), ".gh-dependency-pulse.cue") {
+		t.Fatalf("exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+	for _, args := range [][]string{{"--help"}, {"--version"}, {"check", "--help"}} {
+		stdout.Reset()
+		stderr.Reset()
+		if code := run(context.Background(), args, &stdout, &stderr, transport, time.Now); code != 0 ||
+			stdout.Len() == 0 || stderr.Len() != 0 {
+			t.Fatalf("args=%v exit=%d stdout=%q stderr=%q", args, code, stdout.String(), stderr.String())
+		}
 	}
 }

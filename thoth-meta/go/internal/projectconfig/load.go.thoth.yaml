@@ -1,0 +1,18 @@
+locator: internal/projectconfig/load.go
+meta:
+  function_list:
+    - Load
+    - decode
+    - searchDirs
+  import_files_list:
+    - cuelang.org/go/cue
+    - cuelang.org/go/cue/ast
+    - cuelang.org/go/cue/cuecontext
+    - cuelang.org/go/cue/parser
+    - errors
+    - fmt
+    - io/fs
+    - os
+    - path/filepath
+    - unicode/utf8
+  language: go
