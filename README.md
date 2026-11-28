@@ -8,7 +8,13 @@ Check public npm, Go, PyPI, Cargo, and Maven releases with deps.dev release meta
 gh dependency-pulse check npm is-number --version 7.0.0 --json
 ```
 
-Set project defaults for `check` in `.gh-dependency-pulse.cue`:
+Install a passing exact release from the consuming project's directory. Install supports npm, Cargo, uv, and Go, runs the native manager in that directory, and preserves its output and exit status.
+
+```sh
+gh dependency-pulse install npm is-number --version 7.0.0
+```
+
+Set policy defaults for check and install in `.gh-dependency-pulse.cue`. The output format applies to check.
 
 ```cue
 minAgeDays: 30

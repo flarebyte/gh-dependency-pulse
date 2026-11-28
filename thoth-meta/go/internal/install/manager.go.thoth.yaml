@@ -1,0 +1,8 @@
+locator: internal/install/manager.go
+meta:
+  function_list:
+    - Resolve
+  import_files_list:
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - strings
+  language: go

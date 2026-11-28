@@ -1,0 +1,65 @@
+// Package install delegates checked releases to native package managers.
+package install
+
+import (
+	"strings"
+
+	"github.com/flarebyte/gh-dependency-pulse/internal/ecosystem"
+)
+
+// Manager describes a supported native install command and its setup guidance.
+type Manager struct {
+	executable string
+	setup      string
+	setupURL   string
+	descriptor ecosystem.Descriptor
+	args       func(name, version string) []string
+}
+
+// Resolve selects a supported manager without inspecting the environment.
+func Resolve(id string) (Manager, bool) {
+	var manager Manager
+	switch id {
+	case "npm":
+		manager = Manager{executable: "npm",
+			setup:    "Install the latest stable Node.js with npm using a Node version manager.",
+			setupURL: "https://docs.npmjs.com/downloading-and-installing-node-js-and-npm/",
+			args: func(name, version string) []string {
+				return []string{"install", "--save-exact", name + "@" + version}
+			}}
+	case "cargo":
+		manager = Manager{executable: "cargo",
+			setup:    "Install the latest stable Rust toolchain with rustup. Cargo is included.",
+			setupURL: "https://doc.rust-lang.org/cargo/getting-started/installation.html",
+			args: func(name, version string) []string {
+				return []string{"add", name + "@=" + version}
+			}}
+	case "uv":
+		manager = Manager{executable: "uv",
+			setup:    "With Homebrew installed, run brew install uv. Otherwise use the official standalone installer.",
+			setupURL: "https://docs.astral.sh/uv/getting-started/installation/",
+			args: func(name, version string) []string {
+				return []string{"add", name + "==" + version}
+			}}
+	case "go":
+		manager = Manager{executable: "go",
+			setup:    "Install the latest stable Go macOS package for your Mac architecture.",
+			setupURL: "https://go.dev/doc/install",
+			args: func(name, version string) []string {
+				return []string{"get", name + "@" + version}
+			}}
+	default:
+		return Manager{}, false
+	}
+	manager.descriptor, _ = ecosystem.Resolve(id)
+	return manager, true
+}
+
+// ValidateOperand requires a canonical package name that cannot start a native option.
+func (m Manager) ValidateOperand(name string) bool {
+	if m.executable == "" || strings.HasPrefix(name, "-") {
+		return false
+	}
+	canonical, valid := m.descriptor.PackageName(name)
+	return valid && canonical == name
+}

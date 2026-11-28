@@ -79,7 +79,7 @@ func TestMappedReleaseChecks(t *testing.T) {
 						Ecosystem, Package, Version, Status string
 						LatestVersion                       string `json:"latest_version"`
 					}
-					code := run(context.Background(), args, &stdout, &stderr, transport, now)
+					code := run(context.Background(), args, nil, &stdout, &stderr, transport, now)
 					if err := json.Unmarshal(stdout.Bytes(), &result); err != nil || code != 0 || stderr.Len() != 0 ||
 						result.Ecosystem != target.ecosystem || result.Package != target.name || result.Version != target.version ||
 						result.LatestVersion != target.version || result.Status != "pass" || !reflect.DeepEqual(paths, wantPaths) {
@@ -118,7 +118,7 @@ func TestMappedCheckRequiresMatchingReleaseEvidence(t *testing.T) {
 			})
 			var stdout, stderr bytes.Buffer
 			code := run(context.Background(), []string{"check", "cargo", "example", "--version", "1.0.0", "--json"},
-				&stdout, &stderr, transport, time.Now)
+				nil, &stdout, &stderr, transport, time.Now)
 			if code != 1 || calledOSV != tc.queryOSV || !strings.Contains(stdout.String(), tc.reason) || stderr.Len() != 0 {
 				t.Fatalf("code=%d OSV called=%t stdout=%s stderr=%s", code, calledOSV, &stdout, &stderr)
 			}
@@ -131,9 +131,9 @@ func TestUnsupportedInstallGuidance(t *testing.T) {
 		t.Fatal("unsupported install called a provider")
 		return nil, nil
 	})
-	for _, selector := range []string{"npm", "golang", "pypi", "cargo", "maven", "gradle"} {
+	for _, selector := range []string{"maven", "gradle", "pub", "unknown"} {
 		var stdout, stderr bytes.Buffer
-		code := run(context.Background(), []string{"install", selector, "org.example:sample"}, &stdout, &stderr, transport, time.Now)
+		code := run(context.Background(), []string{"install", selector, "org.example:sample"}, nil, &stdout, &stderr, transport, time.Now)
 		if code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "gh dependency-pulse check") ||
 			!strings.Contains(stderr.String(), "To install manually") {
 			t.Fatalf("selector=%s code=%d stdout=%s stderr=%s", selector, code, &stdout, &stderr)

@@ -6,12 +6,12 @@ import (
 )
 
 func TestValidNPMName(t *testing.T) {
-	for _, name := range []string{"example", "@scope/Example-package", "legacy_Name", strings.Repeat("x", 214)} {
+	for _, name := range []string{"example", "@scope/Example-package", "@scope/-example", "legacy_Name", strings.Repeat("x", 214)} {
 		if !ValidNPMName(name) {
 			t.Errorf("valid npm name rejected: %q", name)
 		}
 	}
-	for _, name := range []string{"", "@scope", "@scope/", "@/example", "@scope/%2F", "a/b", "node:fs", ".hidden", "_hidden", strings.Repeat("x", 215)} {
+	for _, name := range []string{"", "@scope", "@scope/", "@/example", "@scope/%2F", "a/b", "node:fs", ".hidden", "_hidden", "-example", "--example", strings.Repeat("x", 215)} {
 		if ValidNPMName(name) {
 			t.Errorf("invalid npm name accepted: %q", name)
 		}

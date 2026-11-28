@@ -11,7 +11,7 @@ var (
 )
 
 func ValidNPMName(name string) bool {
-	if len(name) > 214 {
+	if len(name) > 214 || strings.HasPrefix(name, "-") {
 		return false
 	}
 	if strings.HasPrefix(name, "@") {

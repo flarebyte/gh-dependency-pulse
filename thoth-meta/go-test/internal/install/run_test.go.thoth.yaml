@@ -1,0 +1,29 @@
+locator: internal/install/run_test.go
+meta:
+  function_list:
+    - TestMain
+    - TestRunCancellation
+    - TestRunPreservesArgumentsWorkingDirectoryStreamsAndStatus
+    - TestRunRejectsNoncanonicalReleaseAndCancelledContext
+    - TestRunReportsLaunchFailure
+    - TestRunReportsMissingManagerAndRejectsInvalidRelease
+    - TestRunStreamsWhileWaitingForInput
+    - TestWindowsLaunchArgs
+    - readNativeLine
+    - setUpNative
+    - testStreamingNative
+  import_files_list:
+    - bufio
+    - bytes
+    - context
+    - encoding/json
+    - fmt
+    - io
+    - os
+    - path/filepath
+    - reflect
+    - runtime
+    - strings
+    - testing
+    - time
+  language: go

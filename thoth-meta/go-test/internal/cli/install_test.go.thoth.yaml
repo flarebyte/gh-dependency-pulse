@@ -1,0 +1,26 @@
+locator: internal/cli/install_test.go
+meta:
+  function_list:
+    - TestInstallGateRequiresPassAndExactVersion
+    - TestInstallInvalidUsageNeverCallsProviders
+    - TestInstallNeverLaunchesOnBlockedCheck
+    - TestInstallUsesCheckedRelease
+    - assertInstallUsageFailure
+    - installResponse
+    - writeInstallConfig
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - github.com/flarebyte/gh-dependency-pulse/internal/check
+    - io
+    - net/http
+    - net/url
+    - os
+    - path/filepath
+    - reflect
+    - runtime
+    - strings
+    - testing
+    - time
+  language: go

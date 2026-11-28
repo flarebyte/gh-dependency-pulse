@@ -28,7 +28,7 @@ func TestRun(t *testing.T) {
 		{"version", []string{"--version"}, 0, "development build", ""},
 		{"check requires coordinates", []string{"check", "--json"}, 2, "", "check requires"},
 		{"check help", []string{"check", "--help"}, 0, "Usage:", ""},
-		{"install cannot report success", []string{"install", "npm", "example"}, 2, "", "install is not implemented"},
+		{"unsupported install", []string{"install", "maven", "org.example:sample"}, 2, "", "native install is not supported"},
 		{"unknown command", []string{"unknown"}, 2, "", "unsupported command"},
 		{"unexpected help argument", []string{"--help", "extra"}, 2, "", "unsupported command"},
 	} {
@@ -100,7 +100,7 @@ func TestCheckCLI(t *testing.T) {
 			now := func() time.Time { return time.Date(2025, 1, 15, 0, 0, 0, 0, time.UTC) }
 			var stdout, stderr bytes.Buffer
 			args := []string{"check", alias, "@scope/example", "--version", "1.2.3"}
-			code := run(context.Background(), append(args, "--json"), &stdout, &stderr, transport, now)
+			code := run(context.Background(), append(args, "--json"), nil, &stdout, &stderr, transport, now)
 			const expected = `{"ecosystem":"npm","package":"@scope/example","version":"1.2.3","status":"pass","reasons":[],"advisory_ids":[],"age_days":14,"latest_version":null,"advisories":[],"coverage":"direct-package-only"}`
 			var got, want map[string]json.RawMessage
 			if err := json.Unmarshal(stdout.Bytes(), &got); err != nil {
@@ -113,11 +113,11 @@ func TestCheckCLI(t *testing.T) {
 				t.Fatalf("code=%d calls=%d stdout=%s stderr=%s", code, calls, &stdout, &stderr)
 			}
 			stdout.Reset()
-			code = run(context.Background(), args, &stdout, &stderr, transport, now)
+			code = run(context.Background(), args, nil, &stdout, &stderr, transport, now)
 			if code != 0 || !strings.Contains(stdout.String(), "Status: pass") || !strings.Contains(stdout.String(), "Age (days): 14") {
 				t.Fatalf("Markdown exit=%d, stdout=%s, stderr=%s", code, &stdout, &stderr)
 			}
-			if code := run(context.Background(), args, failingWriter{}, &stderr, transport, now); code != 1 {
+			if code := run(context.Background(), args, nil, failingWriter{}, &stderr, transport, now); code != 1 {
 				t.Fatalf("writer failure exit=%d", code)
 			}
 		})
@@ -153,7 +153,7 @@ func TestCheckInvalidUsageNeverCallsProviders(t *testing.T) {
 			t.Fatalf("provider called for %q", args)
 			return nil, nil
 		})
-		if code := run(context.Background(), args, &stdout, &stderr, transport, time.Now); code != 2 ||
+		if code := run(context.Background(), args, nil, &stdout, &stderr, transport, time.Now); code != 2 ||
 			stdout.Len() != 0 || stderr.Len() == 0 || strings.Contains(stderr.String(), "secret") {
 			t.Errorf("args=%q code=%d stdout=%q stderr=%q", args, code, stdout.String(), stderr.String())
 		}
@@ -180,7 +180,7 @@ func TestCheckDefaultVersionAndAdvisoryOutput(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	args := []string{"check", "npm", "example", "--min-age-days", "0"}
-	code := run(context.Background(), args, &stdout, &stderr, transport, time.Now)
+	code := run(context.Background(), args, nil, &stdout, &stderr, transport, time.Now)
 	out := stdout.String()
 	if code != 1 || len(requests) != 3 || stderr.Len() != 0 {
 		t.Fatalf("exit=%d requests=%v stdout=%s stderr=%s", code, requests, out, &stderr)
@@ -230,7 +230,7 @@ func TestCheckProjectDefaults(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
 			args := append([]string{"check", "npm", "example", "--version", "1.2.3"}, tc.flags...)
-			code := run(context.Background(), args, &stdout, &stderr, transport, now)
+			code := run(context.Background(), args, nil, &stdout, &stderr, transport, now)
 			if code != tc.code || !strings.Contains(stdout.String(), tc.fragment) || stderr.Len() != 0 {
 				t.Fatalf("exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 			}
@@ -241,7 +241,7 @@ func TestCheckProjectDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	code := run(context.Background(), []string{"check", "npm", "example", "--version", "1.2.3", "--json"}, &stdout, &stderr, transport, now)
+	code := run(context.Background(), []string{"check", "npm", "example", "--version", "1.2.3", "--json"}, nil, &stdout, &stderr, transport, now)
 	if code != 0 || !strings.Contains(stdout.String(), `"status":"pass"`) || stderr.Len() != 0 {
 		t.Fatalf("JSON alias did not override the file format: exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
@@ -258,14 +258,14 @@ func TestInvalidProjectDefaultsBlockCheckAndKeepHelpAvailable(t *testing.T) {
 	})
 	var stdout, stderr bytes.Buffer
 	args := []string{"check", "npm", "example", "--min-age-days", "0", "--format", "json"}
-	if code := run(context.Background(), args, &stdout, &stderr, transport, time.Now); code != 2 ||
+	if code := run(context.Background(), args, nil, &stdout, &stderr, transport, time.Now); code != 2 ||
 		stdout.Len() != 0 || !strings.Contains(stderr.String(), ".gh-dependency-pulse.cue") {
 		t.Fatalf("exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	for _, args := range [][]string{{"--help"}, {"--version"}, {"check", "--help"}} {
 		stdout.Reset()
 		stderr.Reset()
-		if code := run(context.Background(), args, &stdout, &stderr, transport, time.Now); code != 0 ||
+		if code := run(context.Background(), args, nil, &stdout, &stderr, transport, time.Now); code != 0 ||
 			stdout.Len() == 0 || stderr.Len() != 0 {
 			t.Fatalf("args=%v exit=%d stdout=%q stderr=%q", args, code, stdout.String(), stderr.String())
 		}

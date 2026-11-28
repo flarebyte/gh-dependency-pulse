@@ -12,6 +12,7 @@ import (
 
 	"github.com/flarebyte/gh-dependency-pulse/internal/check"
 	"github.com/flarebyte/gh-dependency-pulse/internal/ecosystem"
+	"github.com/flarebyte/gh-dependency-pulse/internal/install"
 	"github.com/flarebyte/gh-dependency-pulse/internal/projectconfig"
 	"github.com/flarebyte/gh-dependency-pulse/internal/provider"
 	"github.com/spf13/cobra"
@@ -32,6 +33,12 @@ Selectors: npm, javascript, js, typescript, ts, go, golang, pypi, python, py, uv
 Maven and Gradle checks take a group:artifact coordinate.
 `
 
+const installUsage = `Usage:
+  gh dependency-pulse install <ecosystem> <package> [--version <exact>] [--min-age-days <days>]
+
+Installs through npm, Cargo, uv, or Go after the exact release passes its check.
+`
+
 // Run executes the CLI and returns its process exit code.
 func Run(args []string, stdout, stderr io.Writer) int {
 	return RunContext(context.Background(), args, stdout, stderr)
@@ -39,10 +46,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 
 // RunContext executes the CLI with cancellation from the caller.
 func RunContext(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	return run(ctx, args, stdout, stderr, nil, time.Now)
+	return run(ctx, args, os.Stdin, stdout, stderr, nil, time.Now)
 }
 
-func run(ctx context.Context, args []string, stdout, stderr io.Writer, transport http.RoundTripper, now func() time.Time) int {
+func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer, transport http.RoundTripper, now func() time.Time) int {
 	if len(args) == 0 || (len(args) == 1 && (args[0] == "--help" || args[0] == "-h")) {
 		return writeExit(stdout, usage)
 	}
@@ -50,94 +57,91 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, transport
 		return writeExit(stdout, "gh-dependency-pulse (development build)\n")
 	}
 	switch args[0] {
-	case "check":
-		return runCheck(ctx, args[1:], stdout, stderr, transport, now)
-	case "install":
-		fmt.Fprintln(stderr, "install is not implemented yet")
-		fmt.Fprintln(stderr, "Use gh dependency-pulse check <ecosystem> <package> to check a release.")
-		fmt.Fprintln(stderr, "To install manually, use your project's package manager.")
+	case "check", "install":
+		return runPackageCommand(ctx, args, stdin, stdout, stderr, transport, now)
 	default:
 		io.WriteString(stderr, "unsupported command or arguments; use --help\n")
+		return 2
 	}
-	return 2
 }
 
-func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, transport http.RoundTripper, now func() time.Time) int {
-	var version, format, minimumAge string
-	var code int
-	var jsonAlias bool
-	cmd := &cobra.Command{
-		Use: "check", SilenceErrors: true, SilenceUsage: true,
+type packageOptions struct {
+	version    string
+	minimumAge string
+	format     string
+	json       bool
+}
+
+const unsupportedInstall = "native install is not supported for this selector\n" +
+	"Use gh dependency-pulse check <ecosystem> <package> to check a release.\n" +
+	"To install manually, use your project's package manager."
+
+func runPackageCommand(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer, transport http.RoundTripper, now func() time.Time) int {
+	operation := args[0]
+	installing := operation == "install"
+	help := checkUsage
+	if installing {
+		help = installUsage
 	}
-	cmd.SetArgs(append([]string{}, args...))
+	var code int
+	var opts packageOptions
+	cmd := &cobra.Command{Use: operation, SilenceErrors: true, SilenceUsage: true}
+	cmd.SetArgs(append([]string{}, args[1:]...))
 	cmd.SetOut(stdout)
 	cmd.SetErr(stderr)
-	cmd.SetHelpFunc(func(*cobra.Command, []string) { code = writeExit(stdout, checkUsage) })
+	cmd.SetHelpFunc(func(*cobra.Command, []string) { code = writeExit(stdout, help) })
 	flags := cmd.Flags()
-	flags.StringVar(&version, "version", "", "Exact release version")
-	flags.StringVar(&format, "format", "", "Output format")
-	flags.StringVar(&minimumAge, "min-age-days", "", "Minimum age in days")
-	flags.BoolVar(&jsonAlias, "json", false, "Emit JSON")
+	flags.StringVar(&opts.version, "version", "", "Exact release version")
+	flags.StringVar(&opts.minimumAge, "min-age-days", "", "Minimum age in days")
+	if !installing {
+		flags.StringVar(&opts.format, "format", "", "Output format")
+		flags.BoolVar(&opts.json, "json", false, "Emit JSON")
+	}
 	// Flag errors can embed unchecked command-line text.
 	cmd.SetFlagErrorFunc(func(*cobra.Command, error) error {
-		return fmt.Errorf("invalid check flags; use check --help")
+		return fmt.Errorf("invalid %s flags; use %s --help", operation, operation)
 	})
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
-		const invalidCoordinates = "check requires a supported ecosystem and valid public package coordinates; use check --help"
+		const invalidCoordinates = "%s requires a supported ecosystem and valid public package coordinates; use %s --help"
 		if len(args) != 2 {
-			return fmt.Errorf(invalidCoordinates)
+			return fmt.Errorf(invalidCoordinates, operation, operation)
 		}
 		descriptor, supported := ecosystem.Resolve(args[0])
-		if !supported {
-			return fmt.Errorf(invalidCoordinates)
-		}
-		name, valid := descriptor.PackageName(args[1])
-		if !valid {
-			return fmt.Errorf(invalidCoordinates)
-		}
-		if flags.Changed("version") {
-			version, valid = descriptor.ExactVersion(version)
-			if !valid || !descriptor.ValidRelease(name, version) {
-				return fmt.Errorf("--version requires an exact release version for the package")
+		var manager install.Manager
+		if installing {
+			manager, supported = install.Resolve(descriptor.Manager)
+			if !supported {
+				return fmt.Errorf(unsupportedInstall)
 			}
 		}
-		cwd, err := os.Getwd()
-		if err != nil {
-			return fmt.Errorf("could not determine the working directory for project defaults")
+		if !supported {
+			return fmt.Errorf(invalidCoordinates, operation, operation)
 		}
-		defaults, err := projectconfig.Load(cwd)
+		name, valid := descriptor.PackageName(args[1])
+		if !valid || (installing && !manager.ValidateOperand(name)) {
+			return fmt.Errorf(invalidCoordinates, operation, operation)
+		}
+
+		request, defaults, err := opts.prepareCheck(cmd, descriptor, name)
 		if err != nil {
 			return err
 		}
-		age := defaults.MinAgeDays
-		if flags.Changed("min-age-days") {
-			age, err = strconv.Atoi(minimumAge)
-			if err != nil || age < 0 {
-				return fmt.Errorf("--min-age-days requires a nonnegative integer")
+		format := ""
+		if !installing {
+			request.IncludeLatest = true
+			format, err = opts.checkFormat(cmd, defaults.Format)
+			if err != nil {
+				return err
 			}
 		}
-		if jsonAlias && !flags.Changed("format") {
-			format = "json"
-		} else if !flags.Changed("format") {
-			format = defaults.Format
-		}
-		if (format != "json" && format != "markdown") || (jsonAlias && format != "json") {
-			return fmt.Errorf("check requires markdown or json output with compatible formatting flags")
-		}
 
-		checkCtx, cancel := context.WithTimeout(cmd.Context(), 30*time.Second)
-		defer cancel()
-		client := provider.NewClient(transport)
-		service := check.Service{Metadata: client, Advisories: client, Now: now}
-		result := service.Run(checkCtx, check.Request{
-			Identity: provider.Identity{
-				Ecosystem: descriptor.Ecosystem, DepsSystem: descriptor.DepsSystem, OSVEcosystem: descriptor.OSVEcosystem,
-				Name: name,
-			},
-			Version: version, MinimumAgeDays: age, IncludeLatest: true,
-			RequireVerifiedRelease: descriptor.RequireVerifiedRelease,
-			ValidVersion:           func(v string) bool { return descriptor.ValidRelease(name, v) },
-		})
+		result := checkRelease(cmd.Context(), request, transport, now)
+		if installing {
+			code = finishInstall(result, stderr, func(name, version string) int {
+				return manager.Run(cmd.Context(), name, version, stdin, stdout, stderr)
+			})
+			return nil
+		}
 		if err := renderCheck(stdout, format, result); err != nil || result.Status != "pass" {
 			code = 1
 		}
@@ -148,6 +152,71 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, tran
 		return 2
 	}
 	return code
+}
+
+func (o packageOptions) prepareCheck(cmd *cobra.Command, descriptor ecosystem.Descriptor, name string) (check.Request, projectconfig.Defaults, error) {
+	request := check.Request{
+		Identity: provider.Identity{
+			Ecosystem: descriptor.Ecosystem, DepsSystem: descriptor.DepsSystem, OSVEcosystem: descriptor.OSVEcosystem,
+			Name: name,
+		},
+		RequireVerifiedRelease: descriptor.RequireVerifiedRelease,
+		ValidVersion:           func(v string) bool { return descriptor.ValidRelease(name, v) },
+	}
+	if cmd.Flags().Changed("version") {
+		version, ok := descriptor.ExactVersion(o.version)
+		if !ok || !request.ValidVersion(version) {
+			return request, projectconfig.Defaults{}, fmt.Errorf("--version requires an exact release version for the package")
+		}
+		request.Version = version
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return request, projectconfig.Defaults{}, fmt.Errorf("could not determine the working directory for project defaults")
+	}
+	defaults, err := projectconfig.Load(cwd)
+	if err != nil {
+		return request, defaults, err
+	}
+	request.MinimumAgeDays = defaults.MinAgeDays
+	if cmd.Flags().Changed("min-age-days") {
+		age, err := strconv.Atoi(o.minimumAge)
+		if err != nil || age < 0 {
+			return request, defaults, fmt.Errorf("--min-age-days requires a nonnegative integer")
+		}
+		request.MinimumAgeDays = age
+	}
+	return request, defaults, nil
+}
+
+func (o packageOptions) checkFormat(cmd *cobra.Command, defaultFormat string) (string, error) {
+	if !cmd.Flags().Changed("format") {
+		if o.json {
+			return "json", nil
+		}
+		return defaultFormat, nil
+	}
+	if (o.format != "json" && o.format != "markdown") || (o.json && o.format != "json") {
+		return "", fmt.Errorf("check requires markdown or json output with compatible formatting flags")
+	}
+	return o.format, nil
+}
+
+func checkRelease(ctx context.Context, request check.Request, transport http.RoundTripper, now func() time.Time) check.Result {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	client := provider.NewClient(transport)
+	service := check.Service{Metadata: client, Advisories: client, Now: now}
+	return service.Run(ctx, request)
+}
+
+func finishInstall(result check.Result, stderr io.Writer, launch func(name, version string) int) int {
+	if result.Status != "pass" || result.Version == nil {
+		fmt.Fprintln(stderr, "Dependency check blocked installation.")
+		_ = renderCheck(stderr, "markdown", result)
+		return 1
+	}
+	return launch(result.Package, *result.Version)
 }
 
 func writeExit(w io.Writer, value string) int {
