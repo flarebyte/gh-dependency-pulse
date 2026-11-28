@@ -1,0 +1,10 @@
+locator: internal/check/service.go
+meta:
+  function_list: []
+  import_files_list:
+    - context
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/provider
+    - sort
+    - time
+  language: go

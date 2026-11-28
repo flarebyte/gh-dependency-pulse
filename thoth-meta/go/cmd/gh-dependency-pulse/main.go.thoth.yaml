@@ -1,0 +1,10 @@
+locator: cmd/gh-dependency-pulse/main.go
+meta:
+  function_list:
+    - main
+  import_files_list:
+    - context
+    - github.com/flarebyte/gh-dependency-pulse/internal/cli
+    - os
+    - os/signal
+  language: go

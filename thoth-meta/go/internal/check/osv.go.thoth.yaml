@@ -1,0 +1,19 @@
+locator: internal/check/osv.go
+meta:
+  function_list:
+    - advisoryID
+    - advisoryTitle
+    - unsafeRune
+    - unsafeTitleURL
+  import_files_list:
+    - context
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/provider
+    - net/url
+    - regexp
+    - slices
+    - strconv
+    - strings
+    - unicode
+    - unicode/utf8
+  language: go

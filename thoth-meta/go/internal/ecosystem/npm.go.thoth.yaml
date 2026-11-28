@@ -1,0 +1,11 @@
+locator: internal/ecosystem/npm.go
+meta:
+  function_list:
+    - IsNPM
+    - ValidNPMName
+    - ValidNPMVersion
+    - validNPMPart
+  import_files_list:
+    - regexp
+    - strings
+  language: go
