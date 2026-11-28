@@ -2,14 +2,18 @@
 
 Dependency checks and native package installation through `gh dependency-pulse`, written in Go.
 
-The project currently provides a Go CLI skeleton. Help and version output work; `check` and `install` return exit code 2 with a not-implemented diagnostic. Read the [specification](doc/design/gh-dependency-pulse.md) for the planned behavior. Its editable [flyb source](doc/design-meta/app.cue) assembles the CSV inputs in `doc/design-meta/examples`.
+Check public npm releases with deps.dev release metadata and OSV advisories. The default policy requires a release age of at least 14 days and complete advisory evidence. Exit codes are 0 for pass, 1 for review or fail, and 2 for invalid usage. Read the [specification](doc/design/gh-dependency-pulse.md) for the planned behavior. Its editable [flyb source](doc/design-meta/app.cue) assembles the CSV inputs in `doc/design-meta/examples`.
+
+```sh
+gh dependency-pulse check npm is-number --version 7.0.0 --json
+```
 
 ```sh
 flyb validate --config doc/design-meta
 flyb generate markdown --config doc/design-meta
 ```
 
-The [language support matrix](doc/design-meta/examples/language-support.csv) records required and optional check/install support for 20 languages, with separate adapter effort estimates. These are planned capabilities, not implemented support.
+The [language support matrix](doc/design-meta/examples/language-support.csv) records required and optional check/install support for 20 languages, with separate adapter effort estimates.
 
 The specification is self-contained. Its scope decisions explain the simplifications made when consolidating the earlier project requirements.
 
@@ -33,4 +37,4 @@ gh flarebyte build
 go run ./cmd/gh-dependency-pulse --help
 ```
 
-Build artifacts and checksums are written under `build/` for the targets in `.gh-flarebyte.cue`. `cmd/gh-dependency-pulse` owns the executable entry point; `internal/cli` owns command dispatch and tests. No external Go dependencies are needed. `main.project.yaml` holds the initial development version.
+Build artifacts and checksums are written under `build/` for the targets in `.gh-flarebyte.cue`. `cmd/gh-dependency-pulse` owns the executable entry point; `internal/cli` owns command dispatch and tests. `main.project.yaml` holds the initial development version.

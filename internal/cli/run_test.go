@@ -2,9 +2,15 @@ package cli
 
 import (
 	"bytes"
+	"context"
+	"encoding/json"
 	"errors"
+	"io"
+	"net/http"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRun(t *testing.T) {
@@ -18,8 +24,9 @@ func TestRun(t *testing.T) {
 		{"no arguments", nil, 0, "Usage:", ""},
 		{"help", []string{"--help"}, 0, "Usage:", ""},
 		{"short help", []string{"-h"}, 0, "Usage:", ""},
-		{"version", []string{"--version"}, 0, "development skeleton", ""},
-		{"check cannot report success", []string{"check", "npm", "example", "--json"}, 2, "", "check is not implemented"},
+		{"version", []string{"--version"}, 0, "development build", ""},
+		{"check requires coordinates", []string{"check", "--json"}, 2, "", "check requires"},
+		{"check help", []string{"check", "--help"}, 0, "Usage:", ""},
 		{"install cannot report success", []string{"install", "npm", "example"}, 2, "", "install is not implemented"},
 		{"unknown command", []string{"unknown"}, 2, "", "unsupported command"},
 		{"unexpected help argument", []string{"--help", "extra"}, 2, "", "unsupported command"},
@@ -48,5 +55,132 @@ func TestOutputFailure(t *testing.T) {
 		if code := Run(args, failingWriter{}, &stderr); code != 1 {
 			t.Fatalf("exit code = %d, want 1", code)
 		}
+	}
+}
+
+type fixtureTransport func(*http.Request) (*http.Response, error)
+
+func (f fixtureTransport) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+func TestCheckCLI(t *testing.T) {
+	for _, alias := range []string{"npm", "javascript", "js", "typescript", "ts"} {
+		t.Run(alias, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			t.Setenv("PATH", "")
+			var calls int
+			transport := fixtureTransport(func(req *http.Request) (*http.Response, error) {
+				calls++
+				status, body := 200, "{}"
+				switch req.URL.Host {
+				case "api.deps.dev":
+					if req.URL.EscapedPath() == "/v3/systems/NPM/packages/@scope%2Fexample/versions/1.2.3" {
+						body = `{"versionKey":{"system":"NPM","name":"@scope/example","version":"1.2.3"},"publishedAt":"2025-01-01T00:00:00Z"}`
+					} else {
+						// Failure of the informational latest lookup cannot change the verdict.
+						status = 503
+					}
+				case "api.osv.dev":
+					if req.Method != "POST" || req.URL.Path != "/v1/query" {
+						t.Fatalf("unexpected OSV request: %s %s", req.Method, req.URL)
+					}
+					var query struct {
+						Version string
+						Package struct{ Ecosystem, Name string }
+					}
+					if err := json.NewDecoder(req.Body).Decode(&query); err != nil ||
+						query.Version != "1.2.3" || query.Package.Ecosystem != "npm" || query.Package.Name != "@scope/example" {
+						t.Fatalf("OSV query = %+v, error = %v", query, err)
+					}
+				default:
+					t.Fatalf("unexpected provider: %s", req.URL.Host)
+				}
+				return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body))}, nil
+			})
+			now := func() time.Time { return time.Date(2025, 1, 15, 0, 0, 0, 0, time.UTC) }
+			var stdout, stderr bytes.Buffer
+			args := []string{"check", alias, "@scope/example", "--version", "1.2.3"}
+			code := run(context.Background(), append(args, "--json"), &stdout, &stderr, transport, now)
+			const expected = `{"ecosystem":"npm","package":"@scope/example","version":"1.2.3","status":"pass","reasons":[],"advisory_ids":[],"age_days":14,"latest_version":null,"advisories":[],"coverage":"direct-package-only"}`
+			var got, want map[string]json.RawMessage
+			if err := json.Unmarshal(stdout.Bytes(), &got); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal([]byte(expected), &want); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, want) || code != 0 || calls != 3 || stderr.Len() != 0 {
+				t.Fatalf("code=%d calls=%d stdout=%s stderr=%s", code, calls, &stdout, &stderr)
+			}
+			stdout.Reset()
+			code = run(context.Background(), args, &stdout, &stderr, transport, now)
+			if code != 0 || !strings.Contains(stdout.String(), "Status: pass") || !strings.Contains(stdout.String(), "Age (days): 14") {
+				t.Fatalf("Markdown exit=%d, stdout=%s, stderr=%s", code, &stdout, &stderr)
+			}
+			if code := run(context.Background(), args, failingWriter{}, &stderr, transport, now); code != 1 {
+				t.Fatalf("writer failure exit=%d", code)
+			}
+		})
+	}
+}
+
+func TestCheckInvalidUsageNeverCallsProviders(t *testing.T) {
+	tests := [][]string{
+		{"check"},
+		{"check", "go", "example"},
+		{"check", "npm", "https://user:secret@example.com/pkg"},
+		{"check", "npm", "@scope/../example"},
+		{"check", "npm", "example", "--version", "latest"},
+		{"check", "npm", "example", "--version", ""},
+		{"check", "npm", "example", "--version", "1.2.3-00"},
+		{"check", "npm", "example", "--min-age-days", "-1"},
+		{"check", "npm", "example", "--format", "table"},
+		{"check", "npm", "example", "--format", "markdown", "--json"},
+		{"check", "npm", "example", "--bad-flag=secret"},
+	}
+	for _, args := range tests {
+		var stdout, stderr bytes.Buffer
+		transport := fixtureTransport(func(*http.Request) (*http.Response, error) {
+			t.Fatalf("provider called for %q", args)
+			return nil, nil
+		})
+		if code := run(context.Background(), args, &stdout, &stderr, transport, time.Now); code != 2 ||
+			stdout.Len() != 0 || stderr.Len() == 0 || strings.Contains(stderr.String(), "secret") {
+			t.Errorf("args=%q code=%d stdout=%q stderr=%q", args, code, stdout.String(), stderr.String())
+		}
+	}
+}
+
+func TestCheckDefaultVersionAndAdvisoryOutput(t *testing.T) {
+	var requests []string
+	transport := fixtureTransport(func(req *http.Request) (*http.Response, error) {
+		requests = append(requests, req.URL.Path)
+		var body string
+		switch req.URL.Path {
+		case "/v3/systems/NPM/packages/example":
+			body = `{"packageKey":{"system":"NPM","name":"example"},"versions":[{"versionKey":{"system":"NPM","name":"example","version":"1.2.3"},"isDefault":true}]}`
+		case "/v3/systems/NPM/packages/example/versions/1.2.3":
+			body = `{"versionKey":{"system":"NPM","name":"example","version":"1.2.3"}}`
+		case "/v1/query":
+			body = `{"vulns":[{"id":"GHSA-example-a","summary":"[title](https://example.com)"},{"id":"GHSA-example-b","summary":"unsafe\u001btext"}]}`
+		default:
+			t.Fatalf("unexpected request: %s", req.URL)
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+
+	var stdout, stderr bytes.Buffer
+	args := []string{"check", "npm", "example", "--min-age-days", "0"}
+	code := run(context.Background(), args, &stdout, &stderr, transport, time.Now)
+	out := stdout.String()
+	if code != 1 || len(requests) != 3 || stderr.Len() != 0 {
+		t.Fatalf("exit=%d requests=%v stdout=%s stderr=%s", code, requests, out, &stderr)
+	}
+	for _, expected := range []string{"Status: fail", "Version: 1\\.2\\.3", "Latest version: 1\\.2\\.3", "ADVISORY\\_FOUND", "GHSA\\-example\\-b", "\\[title\\]\\("} {
+		if !strings.Contains(out, expected) {
+			t.Errorf("Markdown missing %q: %s", expected, out)
+		}
+	}
+	if strings.Contains(out, "AGE") || strings.Contains(out, "unsafe") || strings.ContainsRune(out, '\x1b') {
+		t.Errorf("unexpected age reason or unsafe title in %q", out)
 	}
 }
