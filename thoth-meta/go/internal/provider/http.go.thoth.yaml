@@ -6,7 +6,7 @@ meta:
     - bytes
     - context
     - encoding/json
-    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
     - io
     - net/http
     - time

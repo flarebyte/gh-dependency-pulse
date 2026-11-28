@@ -4,6 +4,7 @@ meta:
   import_files_list:
     - context
     - encoding/json
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
     - net/http
     - time
   language: go

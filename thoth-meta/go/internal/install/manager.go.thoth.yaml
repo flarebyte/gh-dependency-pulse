@@ -3,6 +3,8 @@ meta:
   function_list:
     - Resolve
   import_files_list:
+    - errors
     - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - os
     - strings
   language: go

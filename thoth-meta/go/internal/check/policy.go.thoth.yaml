@@ -2,6 +2,6 @@ locator: internal/check/policy.go
 meta:
   function_list: []
   import_files_list:
-    - github.com/flarebyte/gh-dependency-pulse/internal/provider
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
     - time
   language: go

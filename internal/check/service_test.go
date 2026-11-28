@@ -8,34 +8,34 @@ import (
 	"testing"
 	"time"
 
-	"github.com/flarebyte/gh-dependency-pulse/internal/provider"
+	"github.com/flarebyte/gh-dependency-pulse/internal/evidence"
 )
 
 type fixture struct {
 	defaultRelease string
 	defaultErr     error
-	release        provider.Release
+	release        evidence.Release
 	releaseErr     error
-	page           func(int, string) (provider.AdvisoryPage, error)
+	page           func(int, string) (evidence.AdvisoryPage, error)
 	calls          []string
 }
 
-func (f *fixture) DefaultVersion(context.Context, provider.Identity) (string, error) {
+func (f *fixture) DefaultVersion(context.Context, evidence.Identity) (string, error) {
 	f.calls = append(f.calls, "default")
 	return f.defaultRelease, f.defaultErr
 }
 
-func (f *fixture) ExactRelease(_ context.Context, _ provider.Identity, version string) (provider.Release, error) {
+func (f *fixture) ExactRelease(_ context.Context, _ evidence.Identity, version string) (evidence.Release, error) {
 	f.calls = append(f.calls, "release "+version)
 	return f.release, f.releaseErr
 }
 
-func (f *fixture) AdvisoryPage(_ context.Context, _ provider.Identity, version, token string) (provider.AdvisoryPage, error) {
+func (f *fixture) AdvisoryPage(_ context.Context, _ evidence.Identity, version, token string) (evidence.AdvisoryPage, error) {
 	f.calls = append(f.calls, "osv "+version+" "+token)
 	if f.page != nil {
 		return f.page(len(f.calls)-2, token)
 	}
-	return provider.AdvisoryPage{}, nil
+	return evidence.AdvisoryPage{}, nil
 }
 
 func runFixture(t *testing.T, f *fixture, version string, age int, latest bool) Result {
@@ -45,7 +45,7 @@ func runFixture(t *testing.T, f *fixture, version string, age int, latest bool) 
 		Now: func() time.Time { return time.Date(2025, 11, 15, 12, 0, 0, 0, time.UTC) },
 	}
 	return service.Run(t.Context(), Request{
-		Identity: provider.Identity{Ecosystem: "npm", Name: "sample"},
+		Identity: evidence.Identity{Ecosystem: "npm", Name: "sample"},
 		Version:  version, MinimumAgeDays: age, IncludeLatest: latest,
 		ValidVersion: func(version string) bool { return version == "1.2.3" },
 	})
@@ -65,12 +65,12 @@ func TestVersionResolution(t *testing.T) {
 	}{
 		{"default", "", "1.2.3", nil, nil, "1.2.3", "1.2.3", "", []string{"default", "release 1.2.3", "osv 1.2.3 "}},
 		{"no default", "", "", nil, nil, "", "", "DEFAULT_UNAVAILABLE", []string{"default"}},
-		{"unknown package", "", "", provider.ErrNotFound, nil, "", "", "DEFAULT_UNAVAILABLE", []string{"default"}},
-		{"metadata unavailable", "", "", provider.ErrRequest, nil, "", "", "METADATA_UNAVAILABLE", []string{"default"}},
+		{"unknown package", "", "", evidence.ErrNotFound, nil, "", "", "DEFAULT_UNAVAILABLE", []string{"default"}},
+		{"metadata unavailable", "", "", evidence.ErrRequest, nil, "", "", "METADATA_UNAVAILABLE", []string{"default"}},
 		{"unsafe default", "", "latest", nil, nil, "", "", "METADATA_UNAVAILABLE", []string{"default"}},
-		{"optional latest fails", "1.2.3", "", provider.ErrRequest, nil, "1.2.3", "", "", []string{"release 1.2.3", "osv 1.2.3 ", "default"}},
-		{"exact absent", "1.2.3", "1.2.3", nil, provider.ErrNotFound, "1.2.3", "1.2.3", "VERSION_UNAVAILABLE", []string{"release 1.2.3", "osv 1.2.3 ", "default"}},
-		{"exact invalid", "1.2.3", "1.2.3", nil, provider.ErrInvalid, "1.2.3", "1.2.3", "METADATA_UNAVAILABLE", []string{"release 1.2.3", "osv 1.2.3 ", "default"}},
+		{"optional latest fails", "1.2.3", "", evidence.ErrRequest, nil, "1.2.3", "", "", []string{"release 1.2.3", "osv 1.2.3 ", "default"}},
+		{"exact absent", "1.2.3", "1.2.3", nil, evidence.ErrNotFound, "1.2.3", "1.2.3", "VERSION_UNAVAILABLE", []string{"release 1.2.3", "osv 1.2.3 ", "default"}},
+		{"exact invalid", "1.2.3", "1.2.3", nil, evidence.ErrInvalid, "1.2.3", "1.2.3", "METADATA_UNAVAILABLE", []string{"release 1.2.3", "osv 1.2.3 ", "default"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -117,7 +117,7 @@ func TestAgePolicy(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			f := &fixture{release: provider.Release{PublishedAt: tt.published}}
+			f := &fixture{release: evidence.Release{PublishedAt: tt.published}}
 			got := runFixture(t, f, "1.2.3", tt.minAge, false)
 			status, reasons := "pass", []string{}
 			if tt.reason != "" {
@@ -135,20 +135,20 @@ func TestAgePolicy(t *testing.T) {
 }
 
 func TestPartialAdvisoriesPreserveFindings(t *testing.T) {
-	f := &fixture{release: provider.Release{Deprecated: true, Retracted: true}, releaseErr: provider.ErrInvalid}
-	f.page = func(page int, token string) (provider.AdvisoryPage, error) {
+	f := &fixture{release: evidence.Release{Deprecated: true, Retracted: true}, releaseErr: evidence.ErrInvalid}
+	f.page = func(page int, token string) (evidence.AdvisoryPage, error) {
 		switch page {
 		case 0:
 			if token != "" {
 				t.Fatalf("first token=%q", token)
 			}
-			return provider.AdvisoryPage{Next: "cursor"}, nil
+			return evidence.AdvisoryPage{Next: "cursor"}, nil
 		case 1:
 			if token != "cursor" {
 				t.Fatalf("second token=%q", token)
 			}
-			return provider.AdvisoryPage{
-				Records: []provider.AdvisoryRecord{
+			return evidence.AdvisoryPage{
+				Records: []evidence.AdvisoryRecord{
 					{ID: "ADVISORY-Z", Title: "Unsafe\x1b[1m"},
 					{ID: "ADVISORY-Z", Title: "Safe summary"},
 					{ID: "ADVISORY-Z", Title: "Another summary"},
@@ -156,12 +156,12 @@ func TestPartialAdvisoriesPreserveFindings(t *testing.T) {
 					{ID: "ADVISORY-W", Withdrawn: true},
 				},
 				Next: "last",
-			}, provider.ErrInvalid
+			}, evidence.ErrInvalid
 		case 2:
-			return provider.AdvisoryPage{}, provider.ErrRequest
+			return evidence.AdvisoryPage{}, evidence.ErrRequest
 		default:
 			t.Fatalf("unexpected page %d", page)
-			return provider.AdvisoryPage{}, nil
+			return evidence.AdvisoryPage{}, nil
 		}
 	}
 	got := runFixture(t, f, "1.2.3", 14, false)
@@ -187,14 +187,14 @@ func TestAdvisoryTokenLimits(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			f := &fixture{page: func(page int, token string) (provider.AdvisoryPage, error) {
+			f := &fixture{page: func(page int, token string) (evidence.AdvisoryPage, error) {
 				if page == tt.lastPage {
-					return provider.AdvisoryPage{}, nil
+					return evidence.AdvisoryPage{}, nil
 				}
 				if tt.repeatToken && page > 0 {
-					return provider.AdvisoryPage{Next: token}, nil
+					return evidence.AdvisoryPage{Next: token}, nil
 				}
-				return provider.AdvisoryPage{Next: strconv.Itoa(page)}, nil
+				return evidence.AdvisoryPage{Next: strconv.Itoa(page)}, nil
 			}}
 			got := runFixture(t, f, "1.2.3", 0, false)
 			if got.Status != tt.wantStatus || len(f.calls) != tt.wantRequests+1 {
@@ -205,8 +205,8 @@ func TestAdvisoryTokenLimits(t *testing.T) {
 }
 
 func TestUnsafeAdvisoryText(t *testing.T) {
-	f := &fixture{page: func(_ int, _ string) (provider.AdvisoryPage, error) {
-		return provider.AdvisoryPage{Records: []provider.AdvisoryRecord{
+	f := &fixture{page: func(_ int, _ string) (evidence.AdvisoryPage, error) {
+		return evidence.AdvisoryPage{Records: []evidence.AdvisoryRecord{
 			{ID: "https://account:password@host.invalid/issue"},
 			{ID: "GHSA-one\x1b[31m", Title: "Details at https://account:password@host.invalid"},
 			{ID: "GHSA-two", Title: "Details at https://host.invalid/?api_key=secret"},

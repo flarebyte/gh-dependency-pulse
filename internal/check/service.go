@@ -7,16 +7,16 @@ import (
 	"sort"
 	"time"
 
-	"github.com/flarebyte/gh-dependency-pulse/internal/provider"
+	"github.com/flarebyte/gh-dependency-pulse/internal/evidence"
 )
 
 type MetadataReader interface {
-	DefaultVersion(context.Context, provider.Identity) (string, error)
-	ExactRelease(context.Context, provider.Identity, string) (provider.Release, error)
+	DefaultVersion(context.Context, evidence.Identity) (string, error)
+	ExactRelease(context.Context, evidence.Identity, string) (evidence.Release, error)
 }
 
 type AdvisoryReader interface {
-	AdvisoryPage(context.Context, provider.Identity, string, string) (provider.AdvisoryPage, error)
+	AdvisoryPage(context.Context, evidence.Identity, string, string) (evidence.AdvisoryPage, error)
 }
 
 type Service struct {
@@ -28,7 +28,7 @@ type Service struct {
 // Request uses a validated identity and, if supplied, a validated exact version.
 // ValidVersion checks the adapter's default before using it as an exact version.
 type Request struct {
-	Identity               provider.Identity
+	Identity               evidence.Identity
 	Version                string
 	MinimumAgeDays         int
 	IncludeLatest          bool
@@ -65,7 +65,7 @@ func (s Service) Run(ctx context.Context, req Request) Result {
 		var err error
 		version, err = s.defaultVersion(ctx, req)
 		switch {
-		case errors.Is(err, provider.ErrNotFound), err == nil && version == "":
+		case errors.Is(err, evidence.ErrNotFound), err == nil && version == "":
 			result.review("DEFAULT_UNAVAILABLE")
 			return result
 		case err != nil:
@@ -80,7 +80,7 @@ func (s Service) Run(ctx context.Context, req Request) Result {
 	release, err := s.Metadata.ExactRelease(ctx, req.Identity, version)
 	result.applyReleaseStatus(release)
 	switch {
-	case errors.Is(err, provider.ErrNotFound):
+	case errors.Is(err, evidence.ErrNotFound):
 		result.review("VERSION_UNAVAILABLE")
 	case err != nil:
 		result.review("METADATA_UNAVAILABLE")
@@ -88,7 +88,7 @@ func (s Service) Run(ctx context.Context, req Request) Result {
 		result.applyAge(release.PublishedAt, checkedAt, req.MinimumAgeDays)
 	}
 
-	canQueryAdvisories := !errors.Is(err, provider.ErrIdentityMismatch) &&
+	canQueryAdvisories := !errors.Is(err, evidence.ErrIdentityMismatch) &&
 		(release.VerifiedIdentity || !req.RequireVerifiedRelease)
 	complete := canQueryAdvisories && s.collectAdvisories(ctx, req.Identity, version, &result)
 	if !complete {
@@ -109,7 +109,7 @@ func (s Service) Run(ctx context.Context, req Request) Result {
 func (s Service) defaultVersion(ctx context.Context, req Request) (string, error) {
 	version, err := s.Metadata.DefaultVersion(ctx, req.Identity)
 	if err == nil && version != "" && (req.ValidVersion == nil || !req.ValidVersion(version)) {
-		return "", provider.ErrInvalid
+		return "", evidence.ErrInvalid
 	}
 	return version, err
 }

@@ -2,6 +2,8 @@
 package install
 
 import (
+	"errors"
+	"os"
 	"strings"
 
 	"github.com/flarebyte/gh-dependency-pulse/internal/ecosystem"
@@ -41,6 +43,13 @@ func Resolve(id string) (Manager, bool) {
 			args: func(name, version string) []string {
 				return []string{"add", name + "==" + version}
 			}}
+	case "dart":
+		manager = Manager{executable: "dart",
+			setup:    "With Homebrew installed, run brew tap dart-lang/dart then brew install dart. Otherwise follow the official SDK installation guide.",
+			setupURL: "https://dart.dev/get-dart",
+			args: func(name, version string) []string {
+				return []string{"pub", "add", name + ":" + version}
+			}}
 	case "go":
 		manager = Manager{executable: "go",
 			setup:    "Install the latest stable Go macOS package for your Mac architecture.",
@@ -60,6 +69,22 @@ func (m Manager) ValidateOperand(name string) bool {
 	if m.executable == "" || strings.HasPrefix(name, "-") {
 		return false
 	}
+	// Dart interprets these prefixes as dependency sections rather than package names.
+	if m.executable == "dart" && (name == "dev" || name == "override") {
+		return false
+	}
 	canonical, valid := m.descriptor.PackageName(name)
 	return valid && canonical == name
+}
+
+// ValidateEnvironment checks whether the manager uses the supported default host.
+func (m Manager) ValidateEnvironment() error {
+	if m.executable == "dart" {
+		switch os.Getenv("PUB_HOSTED_URL") {
+		case "", "https://pub.dev", "https://pub.dev/":
+		default:
+			return errors.New("Pub install requires the public pub.dev host. Check PUB_HOSTED_URL.")
+		}
+	}
+	return nil
 }

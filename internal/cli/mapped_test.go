@@ -131,7 +131,7 @@ func TestUnsupportedInstallGuidance(t *testing.T) {
 		t.Fatal("unsupported install called a provider")
 		return nil, nil
 	})
-	for _, selector := range []string{"maven", "gradle", "pub", "unknown"} {
+	for _, selector := range []string{"maven", "gradle", "swift", "unknown"} {
 		var stdout, stderr bytes.Buffer
 		code := run(context.Background(), []string{"install", selector, "org.example:sample"}, nil, &stdout, &stderr, transport, time.Now)
 		if code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "gh dependency-pulse check") ||

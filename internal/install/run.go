@@ -23,6 +23,10 @@ func (m Manager) Run(ctx context.Context, name, version string, stdin io.Reader,
 		fmt.Fprintln(stderr, "Cannot install an invalid checked release.")
 		return 1
 	}
+	if err := m.ValidateEnvironment(); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
 	if ctx.Err() != nil {
 		fmt.Fprintln(stderr, "Installation cancelled.")
 		return 1

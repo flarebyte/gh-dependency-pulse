@@ -11,7 +11,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/flarebyte/gh-dependency-pulse/internal/provider"
+	"github.com/flarebyte/gh-dependency-pulse/internal/evidence"
 )
 
 const (
@@ -25,7 +25,7 @@ type Advisory struct {
 	Title *string `json:"title"`
 }
 
-func (s Service) collectAdvisories(ctx context.Context, identity provider.Identity, version string, result *Result) bool {
+func (s Service) collectAdvisories(ctx context.Context, identity evidence.Identity, version string, result *Result) bool {
 	items := make(map[string]*string)
 	seenTokens := make(map[string]bool)
 	complete := false

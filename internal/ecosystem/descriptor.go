@@ -44,6 +44,12 @@ func Resolve(selector string) (Descriptor, bool) {
 			RequireVerifiedRelease: true,
 			ValidName:              cargoName.MatchString, ValidVersion: validSemVer,
 		}, true
+	case "dart", "pub":
+		return Descriptor{
+			Ecosystem: "pub", OSVEcosystem: "Pub", Manager: "dart", Manifest: "pub",
+			RequireVerifiedRelease: true,
+			ValidName:              pubName.MatchString, ValidVersion: validSemVer,
+		}, true
 	case "java", "mvn", "maven":
 		return mavenDescriptor("mvn", "maven"), true
 	case "gradle", "kotlin", "kt":

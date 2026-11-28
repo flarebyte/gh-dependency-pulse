@@ -1,12 +1,11 @@
 locator: internal/provider/depsdev.go
 meta:
   function_list:
-    - packageURL
+    - NewDepsDev
   import_files_list:
     - context
     - encoding/json
-    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
     - net/http
     - net/url
-    - time
   language: go

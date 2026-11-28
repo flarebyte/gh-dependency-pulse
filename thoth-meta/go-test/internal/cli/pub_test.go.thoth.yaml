@@ -1,0 +1,23 @@
+locator: internal/cli/pub_test.go
+meta:
+  function_list:
+    - TestPubChecks
+    - TestPubInstallGuidanceAndExactArgs
+    - TestPubRejectsUnsupportedInstallInputs
+    - TestPubRetractedReleaseBlocksInstallWithIncompleteOSV
+    - pubTestClock
+    - pubTransport
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - io
+    - net/http
+    - os
+    - path/filepath
+    - reflect
+    - runtime
+    - strings
+    - testing
+    - time
+  language: go

@@ -1,0 +1,11 @@
+locator: internal/provider/pub.go
+meta:
+  function_list:
+    - NewPub
+  import_files_list:
+    - context
+    - encoding/json
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - net/http
+    - net/url
+  language: go

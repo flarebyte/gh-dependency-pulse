@@ -4,7 +4,7 @@ meta:
   import_files_list:
     - context
     - errors
-    - github.com/flarebyte/gh-dependency-pulse/internal/provider
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
     - sort
     - time
   language: go

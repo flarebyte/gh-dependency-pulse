@@ -8,6 +8,7 @@ import (
 )
 
 var (
+	pubName      = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
 	cargoName    = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,63}$`)
 	mavenName    = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*:[A-Za-z0-9_][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*$`)
 	mavenVersion = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*(\+[A-Za-z0-9][A-Za-z0-9._-]*)?$`)

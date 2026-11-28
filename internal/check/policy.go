@@ -3,7 +3,7 @@ package check
 import (
 	"time"
 
-	"github.com/flarebyte/gh-dependency-pulse/internal/provider"
+	"github.com/flarebyte/gh-dependency-pulse/internal/evidence"
 )
 
 func (r *Result) review(reason string) {
@@ -18,7 +18,7 @@ func (r *Result) fail(reason string) {
 	r.Status = "fail"
 }
 
-func (r *Result) applyReleaseStatus(release provider.Release) {
+func (r *Result) applyReleaseStatus(release evidence.Release) {
 	if release.Deprecated {
 		r.fail("RELEASE_DEPRECATED")
 	}

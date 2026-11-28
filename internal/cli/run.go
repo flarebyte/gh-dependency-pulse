@@ -12,6 +12,7 @@ import (
 
 	"github.com/flarebyte/gh-dependency-pulse/internal/check"
 	"github.com/flarebyte/gh-dependency-pulse/internal/ecosystem"
+	"github.com/flarebyte/gh-dependency-pulse/internal/evidence"
 	"github.com/flarebyte/gh-dependency-pulse/internal/install"
 	"github.com/flarebyte/gh-dependency-pulse/internal/projectconfig"
 	"github.com/flarebyte/gh-dependency-pulse/internal/provider"
@@ -29,14 +30,14 @@ const checkUsage = `Usage:
   gh dependency-pulse check <ecosystem> <package> [--version <exact>] [--min-age-days <days>] [--format markdown|json] [--json]
 
 Selectors: npm, javascript, js, typescript, ts, go, golang, pypi, python, py, uv,
-           cargo, rust, maven, java, mvn, gradle, kotlin, kt.
+           cargo, rust, maven, java, mvn, gradle, kotlin, kt, dart, pub.
 Maven and Gradle checks take a group:artifact coordinate.
 `
 
 const installUsage = `Usage:
   gh dependency-pulse install <ecosystem> <package> [--version <exact>] [--min-age-days <days>]
 
-Installs through npm, Cargo, uv, or Go after the exact release passes its check.
+Installs through npm, Cargo, uv, Go, or Dart Pub after the exact release passes its check.
 `
 
 // Run executes the CLI and returns its process exit code.
@@ -113,6 +114,9 @@ func runPackageCommand(ctx context.Context, args []string, stdin io.Reader, stdo
 			if !supported {
 				return fmt.Errorf(unsupportedInstall)
 			}
+			if err := manager.ValidateEnvironment(); err != nil {
+				return err
+			}
 		}
 		if !supported {
 			return fmt.Errorf(invalidCoordinates, operation, operation)
@@ -135,7 +139,7 @@ func runPackageCommand(ctx context.Context, args []string, stdin io.Reader, stdo
 			}
 		}
 
-		result := checkRelease(cmd.Context(), request, transport, now)
+		result := checkRelease(cmd.Context(), descriptor, request, transport, now)
 		if installing {
 			code = finishInstall(result, stderr, func(name, version string) int {
 				return manager.Run(cmd.Context(), name, version, stdin, stdout, stderr)
@@ -156,8 +160,8 @@ func runPackageCommand(ctx context.Context, args []string, stdin io.Reader, stdo
 
 func (o packageOptions) prepareCheck(cmd *cobra.Command, descriptor ecosystem.Descriptor, name string) (check.Request, projectconfig.Defaults, error) {
 	request := check.Request{
-		Identity: provider.Identity{
-			Ecosystem: descriptor.Ecosystem, DepsSystem: descriptor.DepsSystem, OSVEcosystem: descriptor.OSVEcosystem,
+		Identity: evidence.Identity{
+			Ecosystem: descriptor.Ecosystem, OSVEcosystem: descriptor.OSVEcosystem,
 			Name: name,
 		},
 		RequireVerifiedRelease: descriptor.RequireVerifiedRelease,
@@ -202,11 +206,17 @@ func (o packageOptions) checkFormat(cmd *cobra.Command, defaultFormat string) (s
 	return o.format, nil
 }
 
-func checkRelease(ctx context.Context, request check.Request, transport http.RoundTripper, now func() time.Time) check.Result {
+func checkRelease(ctx context.Context, descriptor ecosystem.Descriptor, request check.Request, transport http.RoundTripper, now func() time.Time) check.Result {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	client := provider.NewClient(transport)
-	service := check.Service{Metadata: client, Advisories: client, Now: now}
+	var metadata check.MetadataReader
+	if descriptor.Ecosystem == "pub" {
+		metadata = provider.NewPub(client)
+	} else {
+		metadata = provider.NewDepsDev(client, descriptor.DepsSystem)
+	}
+	service := check.Service{Metadata: metadata, Advisories: client, Now: now}
 	return service.Run(ctx, request)
 }
 
