@@ -75,10 +75,15 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, tran
 		return fmt.Errorf("invalid check flags; use check --help")
 	})
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
-		if len(args) != 2 || !ecosystem.IsNPM(args[0]) || !ecosystem.ValidNPMName(args[1]) {
-			return fmt.Errorf("check requires a supported npm ecosystem and a valid public npm package name")
+		const invalidCoordinates = "check requires a supported npm ecosystem and a valid public npm package name"
+		if len(args) != 2 {
+			return fmt.Errorf(invalidCoordinates)
 		}
-		if flags.Changed("version") && !ecosystem.ValidNPMVersion(version) {
+		descriptor, supported := ecosystem.Resolve(args[0])
+		if !supported || !descriptor.ValidName(args[1]) {
+			return fmt.Errorf(invalidCoordinates)
+		}
+		if flags.Changed("version") && !descriptor.ValidVersion(version) {
 			return fmt.Errorf("--version requires an exact npm release version")
 		}
 		age, err := strconv.Atoi(minimumAge)
@@ -97,8 +102,11 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, tran
 		client := provider.NewClient(transport)
 		service := check.Service{Metadata: client, Advisories: client, Now: now}
 		result := service.Run(checkCtx, check.Request{
-			Identity: provider.Identity{Ecosystem: "npm", DepsSystem: "NPM", OSVEcosystem: "npm", Name: args[1]},
-			Version:  version, MinimumAgeDays: age, IncludeLatest: true, ValidVersion: ecosystem.ValidNPMVersion,
+			Identity: provider.Identity{
+				Ecosystem: descriptor.Ecosystem, DepsSystem: descriptor.DepsSystem, OSVEcosystem: descriptor.OSVEcosystem,
+				Name: args[1],
+			},
+			Version: version, MinimumAgeDays: age, IncludeLatest: true, ValidVersion: descriptor.ValidVersion,
 		})
 		if err := renderCheck(stdout, format, result); err != nil || result.Status != "pass" {
 			code = 1

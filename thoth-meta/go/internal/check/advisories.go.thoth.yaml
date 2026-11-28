@@ -1,4 +1,4 @@
-locator: internal/check/osv.go
+locator: internal/check/advisories.go
 meta:
   function_list:
     - advisoryID

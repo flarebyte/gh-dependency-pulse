@@ -1,7 +1,7 @@
 locator: internal/ecosystem/npm_test.go
 meta:
   function_list:
-    - TestIsNPM
+    - TestResolve
     - TestValidNPMName
     - TestValidNPMVersion
   import_files_list:

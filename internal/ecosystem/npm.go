@@ -1,4 +1,4 @@
-// Package ecosystem validates package coordinates before they reach providers.
+// Package ecosystem resolves supported selectors and validates package coordinates.
 package ecosystem
 
 import (
@@ -11,12 +11,25 @@ var (
 	semver  = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-([0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*))?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$`)
 )
 
-func IsNPM(selector string) bool {
+// Descriptor defines the canonical provider mappings and validators for an ecosystem.
+type Descriptor struct {
+	Ecosystem    string
+	DepsSystem   string
+	OSVEcosystem string
+	ValidName    func(string) bool
+	ValidVersion func(string) bool
+}
+
+// Resolve returns the descriptor for a supported CLI selector.
+func Resolve(selector string) (Descriptor, bool) {
 	switch selector {
 	case "npm", "javascript", "js", "typescript", "ts":
-		return true
+		return Descriptor{
+			Ecosystem: "npm", DepsSystem: "NPM", OSVEcosystem: "npm",
+			ValidName: ValidNPMName, ValidVersion: ValidNPMVersion,
+		}, true
 	}
-	return false
+	return Descriptor{}, false
 }
 
 func ValidNPMName(name string) bool {

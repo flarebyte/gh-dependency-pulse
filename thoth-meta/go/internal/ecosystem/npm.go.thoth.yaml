@@ -1,7 +1,7 @@
 locator: internal/ecosystem/npm.go
 meta:
   function_list:
-    - IsNPM
+    - Resolve
     - ValidNPMName
     - ValidNPMVersion
     - validNPMPart
