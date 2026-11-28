@@ -1,10 +1,10 @@
 locator: internal/ecosystem/npm.go
 meta:
   function_list:
-    - Resolve
     - ValidNPMName
     - ValidNPMVersion
     - validNPMPart
+    - validSemVer
   import_files_list:
     - regexp
     - strings

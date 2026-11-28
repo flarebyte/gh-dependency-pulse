@@ -1,0 +1,17 @@
+locator: internal/cli/mapped_test.go
+meta:
+  function_list:
+    - TestMappedCheckRequiresMatchingReleaseEvidence
+    - TestMappedReleaseChecks
+    - TestUnsupportedInstallGuidance
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - io
+    - net/http
+    - reflect
+    - strings
+    - testing
+    - time
+  language: go

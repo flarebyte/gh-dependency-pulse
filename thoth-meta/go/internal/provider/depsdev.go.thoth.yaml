@@ -5,6 +5,7 @@ meta:
   import_files_list:
     - context
     - encoding/json
+    - fmt
     - net/http
     - net/url
     - time

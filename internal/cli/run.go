@@ -26,6 +26,10 @@ const usage = `Usage:
 
 const checkUsage = `Usage:
   gh dependency-pulse check <ecosystem> <package> [--version <exact>] [--min-age-days <days>] [--format markdown|json] [--json]
+
+Selectors: npm, javascript, js, typescript, ts, go, golang, pypi, python, py, uv,
+           cargo, rust, maven, java, mvn, gradle, kotlin, kt.
+Maven and Gradle checks take a group:artifact coordinate.
 `
 
 // Run executes the CLI and returns its process exit code.
@@ -50,6 +54,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, transport
 		return runCheck(ctx, args[1:], stdout, stderr, transport, now)
 	case "install":
 		fmt.Fprintln(stderr, "install is not implemented yet")
+		fmt.Fprintln(stderr, "Use gh dependency-pulse check <ecosystem> <package> to check a release.")
+		fmt.Fprintln(stderr, "To install manually, use your project's package manager.")
 	default:
 		io.WriteString(stderr, "unsupported command or arguments; use --help\n")
 	}
@@ -77,16 +83,23 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, tran
 		return fmt.Errorf("invalid check flags; use check --help")
 	})
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
-		const invalidCoordinates = "check requires a supported npm ecosystem and a valid public npm package name"
+		const invalidCoordinates = "check requires a supported ecosystem and valid public package coordinates; use check --help"
 		if len(args) != 2 {
 			return fmt.Errorf(invalidCoordinates)
 		}
 		descriptor, supported := ecosystem.Resolve(args[0])
-		if !supported || !descriptor.ValidName(args[1]) {
+		if !supported {
 			return fmt.Errorf(invalidCoordinates)
 		}
-		if flags.Changed("version") && !descriptor.ValidVersion(version) {
-			return fmt.Errorf("--version requires an exact npm release version")
+		name, valid := descriptor.PackageName(args[1])
+		if !valid {
+			return fmt.Errorf(invalidCoordinates)
+		}
+		if flags.Changed("version") {
+			version, valid = descriptor.ExactVersion(version)
+			if !valid || !descriptor.ValidRelease(name, version) {
+				return fmt.Errorf("--version requires an exact release version for the package")
+			}
 		}
 		cwd, err := os.Getwd()
 		if err != nil {
@@ -119,9 +132,11 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, tran
 		result := service.Run(checkCtx, check.Request{
 			Identity: provider.Identity{
 				Ecosystem: descriptor.Ecosystem, DepsSystem: descriptor.DepsSystem, OSVEcosystem: descriptor.OSVEcosystem,
-				Name: args[1],
+				Name: name,
 			},
-			Version: version, MinimumAgeDays: age, IncludeLatest: true, ValidVersion: descriptor.ValidVersion,
+			Version: version, MinimumAgeDays: age, IncludeLatest: true,
+			RequireVerifiedRelease: descriptor.RequireVerifiedRelease,
+			ValidVersion:           func(v string) bool { return descriptor.ValidRelease(name, v) },
 		})
 		if err := renderCheck(stdout, format, result); err != nil || result.Status != "pass" {
 			code = 1

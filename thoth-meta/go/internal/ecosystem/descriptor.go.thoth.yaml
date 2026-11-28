@@ -1,0 +1,7 @@
+locator: internal/ecosystem/descriptor.go
+meta:
+  function_list:
+    - Resolve
+    - mavenDescriptor
+  import_files_list: []
+  language: go

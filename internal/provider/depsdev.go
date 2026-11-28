@@ -3,12 +3,16 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/url"
 	"time"
 )
 
 const depsDevURL = "https://api.deps.dev/v3/systems/"
+
+// ErrIdentityMismatch reports an exact response for different coordinates.
+var ErrIdentityMismatch = fmt.Errorf("%w: release identity mismatch", ErrInvalid)
 
 // Identity holds the validated public coordinates used by both providers.
 type Identity struct {
@@ -19,9 +23,10 @@ type Identity struct {
 }
 
 type Release struct {
-	PublishedAt *time.Time
-	Deprecated  bool
-	Retracted   bool
+	PublishedAt      *time.Time
+	Deprecated       bool
+	Retracted        bool
+	VerifiedIdentity bool
 }
 
 type packageKey struct {
@@ -87,9 +92,9 @@ func (c *Client) ExactRelease(ctx context.Context, identity Identity, version st
 		return Release{}, err
 	}
 	if !result.Key.matches(identity) || result.Key.Version != version {
-		return Release{}, ErrInvalid
+		return Release{}, ErrIdentityMismatch
 	}
-	release := Release{Deprecated: result.Deprecated}
+	release := Release{Deprecated: result.Deprecated, VerifiedIdentity: true}
 	if len(result.PublishedAt) != 0 && json.Unmarshal(result.PublishedAt, &release.PublishedAt) != nil {
 		release.PublishedAt = nil
 		return release, ErrInvalid

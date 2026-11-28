@@ -1,0 +1,11 @@
+locator: internal/ecosystem/pypi.go
+meta:
+  function_list:
+    - normalizePyPIName
+    - normalizePyPIVersion
+    - trimVersionNumber
+    - validPyPIVersion
+  import_files_list:
+    - regexp
+    - strings
+  language: go

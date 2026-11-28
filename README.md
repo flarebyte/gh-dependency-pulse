@@ -2,7 +2,7 @@
 
 Dependency checks and native package installation through `gh dependency-pulse`, written in Go.
 
-Check public npm releases with deps.dev release metadata and OSV advisories. The default policy requires a release age of at least 14 days and complete advisory evidence. Exit codes are 0 for pass, 1 for review or fail, and 2 for invalid usage. Read the [specification](doc/design/gh-dependency-pulse.md) for the planned behavior. Its editable [flyb source](doc/design-meta/app.cue) assembles the CSV inputs in `doc/design-meta/examples`.
+Check public npm, Go, PyPI, Cargo, and Maven releases with deps.dev release metadata and OSV advisories. Gradle checks use Maven coordinates. The default policy requires a release age of at least 14 days and complete advisory evidence. Exit codes are 0 for pass, 1 for review or fail, and 2 for invalid usage. Read the [specification](doc/design/gh-dependency-pulse.md) for the planned behavior. Its editable [flyb source](doc/design-meta/app.cue) assembles the CSV inputs in `doc/design-meta/examples`.
 
 ```sh
 gh dependency-pulse check npm is-number --version 7.0.0 --json

@@ -34,14 +34,14 @@ func TestValidNPMVersion(t *testing.T) {
 func TestResolve(t *testing.T) {
 	for _, selector := range []string{"npm", "javascript", "js", "typescript", "ts"} {
 		descriptor, ok := Resolve(selector)
-		if !ok || descriptor.Ecosystem != "npm" || descriptor.DepsSystem != "NPM" || descriptor.OSVEcosystem != "npm" {
+		if !ok || descriptor.RequireVerifiedRelease || descriptor.Ecosystem != "npm" || descriptor.DepsSystem != "NPM" || descriptor.OSVEcosystem != "npm" {
 			t.Fatalf("unexpected descriptor for %q: %+v", selector, descriptor)
 		}
 		if !descriptor.ValidName("@scope/example") || !descriptor.ValidVersion("1.2.3") {
 			t.Errorf("unexpected validators for %q", selector)
 		}
 	}
-	for _, selector := range []string{"NPM", "node", "go", ""} {
+	for _, selector := range []string{"NPM", "node", "swift", ""} {
 		if _, ok := Resolve(selector); ok {
 			t.Errorf("unsupported selector accepted: %q", selector)
 		}

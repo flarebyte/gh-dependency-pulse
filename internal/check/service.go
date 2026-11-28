@@ -28,11 +28,12 @@ type Service struct {
 // Request uses a validated identity and, if supplied, a validated exact version.
 // ValidVersion checks the adapter's default before using it as an exact version.
 type Request struct {
-	Identity       provider.Identity
-	Version        string
-	MinimumAgeDays int
-	IncludeLatest  bool
-	ValidVersion   func(string) bool
+	Identity               provider.Identity
+	Version                string
+	MinimumAgeDays         int
+	IncludeLatest          bool
+	RequireVerifiedRelease bool
+	ValidVersion           func(string) bool
 }
 
 type Result struct {
@@ -87,7 +88,9 @@ func (s Service) Run(ctx context.Context, req Request) Result {
 		result.applyAge(release.PublishedAt, checkedAt, req.MinimumAgeDays)
 	}
 
-	complete := s.collectAdvisories(ctx, req.Identity, version, &result)
+	canQueryAdvisories := !errors.Is(err, provider.ErrIdentityMismatch) &&
+		(release.VerifiedIdentity || !req.RequireVerifiedRelease)
+	complete := canQueryAdvisories && s.collectAdvisories(ctx, req.Identity, version, &result)
 	if !complete {
 		result.review("ADVISORIES_INCOMPLETE")
 	}

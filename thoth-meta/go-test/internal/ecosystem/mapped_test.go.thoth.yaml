@@ -1,0 +1,10 @@
+locator: internal/ecosystem/mapped_test.go
+meta:
+  function_list:
+    - TestGoModuleReleaseMajorVersion
+    - TestMappedExactVersions
+    - TestMappedPackageNames
+    - TestResolveMappedSelectors
+  import_files_list:
+    - testing
+  language: go
