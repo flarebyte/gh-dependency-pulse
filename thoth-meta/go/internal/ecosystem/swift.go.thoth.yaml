@@ -1,0 +1,10 @@
+locator: internal/ecosystem/swift.go
+meta:
+  function_list:
+    - canonicalSwiftName
+    - swiftAdvisoryName
+    - validSwiftName
+  import_files_list:
+    - regexp
+    - strings
+  language: go

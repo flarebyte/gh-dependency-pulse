@@ -14,6 +14,7 @@ type Descriptor struct {
 
 	normalizeName    func(string) string
 	normalizeVersion func(string) string
+	advisoryName     func(string) string
 	validPair        func(string, string) bool
 }
 
@@ -43,6 +44,13 @@ func Resolve(selector string) (Descriptor, bool) {
 			Ecosystem: "cargo", DepsSystem: "CARGO", OSVEcosystem: "crates.io", Manager: "cargo", Manifest: "cargo",
 			RequireVerifiedRelease: true,
 			ValidName:              cargoName.MatchString, ValidVersion: validSemVer,
+		}, true
+	case "swift", "swiftpm", "spm":
+		return Descriptor{
+			Ecosystem: "swift", OSVEcosystem: "SwiftURL", Manager: "swift", Manifest: "swift",
+			RequireVerifiedRelease: true,
+			ValidName:              validSwiftName, ValidVersion: validSemVer,
+			normalizeName: canonicalSwiftName, advisoryName: swiftAdvisoryName,
 		}, true
 	case "dart", "pub":
 		return Descriptor{
@@ -92,4 +100,12 @@ func (d Descriptor) ExactVersion(raw string) (string, bool) {
 // ValidRelease also checks ecosystem-specific relationships between name and version.
 func (d Descriptor) ValidRelease(name, version string) bool {
 	return d.ValidVersion(version) && (d.validPair == nil || d.validPair(name, version))
+}
+
+// AdvisoryName maps a canonical package name to its OSV spelling.
+func (d Descriptor) AdvisoryName(name string) string {
+	if d.advisoryName == nil {
+		return name
+	}
+	return d.advisoryName(name)
 }

@@ -14,12 +14,16 @@ const osvQueryURL = "https://api.osv.dev/v1/query"
 // AdvisoryPage returns confirmed records from a partially invalid page along
 // with the error, so callers can preserve evidence they have already read.
 func (c *Client) AdvisoryPage(ctx context.Context, identity evidence.Identity, version, token string) (evidence.AdvisoryPage, error) {
+	name := identity.OSVName
+	if name == "" {
+		name = identity.Name
+	}
 	query := struct {
 		Package   map[string]string `json:"package"`
 		Version   string            `json:"version"`
 		PageToken string            `json:"page_token,omitempty"`
 	}{
-		Package:   map[string]string{"ecosystem": identity.OSVEcosystem, "name": identity.Name},
+		Package:   map[string]string{"ecosystem": identity.OSVEcosystem, "name": name},
 		Version:   version,
 		PageToken: token,
 	}

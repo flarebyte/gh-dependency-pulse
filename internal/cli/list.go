@@ -127,7 +127,7 @@ func checkListing(ctx context.Context, result *listing.Result, descriptor ecosys
 			Advisories: client, Now: now,
 		}
 		return service.Run(ctx, check.Request{
-			Identity: evidence.Identity{Ecosystem: descriptor.Ecosystem, OSVEcosystem: descriptor.OSVEcosystem, Name: name},
+			Identity: evidence.Identity{Ecosystem: descriptor.Ecosystem, OSVEcosystem: descriptor.OSVEcosystem, Name: name, OSVName: descriptor.AdvisoryName(name)},
 			Version:  version, MinimumAgeDays: age, IncludeLatest: true,
 			RequireVerifiedRelease: descriptor.RequireVerifiedRelease,
 			ValidVersion:           func(v string) bool { return descriptor.ValidRelease(name, v) },

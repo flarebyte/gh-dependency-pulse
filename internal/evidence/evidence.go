@@ -18,6 +18,7 @@ var (
 type Identity struct {
 	Ecosystem    string
 	OSVEcosystem string
+	OSVName      string
 	Name         string
 }
 

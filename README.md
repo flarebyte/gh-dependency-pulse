@@ -2,10 +2,11 @@
 
 Dependency checks and native package installation through `gh dependency-pulse`, written in Go.
 
-Check public npm, Go, PyPI, Cargo, Maven, and Dart Pub releases. Checks use release metadata from deps.dev or pub.dev and advisories from OSV. Gradle checks use Maven coordinates. The default policy requires a release age of at least 14 days and complete advisory evidence. Exit codes are 0 for pass, 1 for review or fail, and 2 for invalid usage. Read the [specification](doc/design/gh-dependency-pulse.md) for the planned behavior. Its editable [flyb source](doc/design-meta/app.cue) assembles the CSV inputs in `doc/design-meta/examples`.
+Check public npm, Go, PyPI, Cargo, Maven, Dart Pub, and Swift releases. Checks use release metadata from deps.dev, pub.dev, or GitHub and advisories from OSV. Gradle checks use Maven coordinates. The default policy requires a release age of at least 14 days and complete advisory evidence. Exit codes are 0 for pass, 1 for review or fail, and 2 for invalid usage. Read the [specification](doc/design/gh-dependency-pulse.md) for the planned behavior. Its editable [flyb source](doc/design-meta/app.cue) assembles the CSV inputs in `doc/design-meta/examples`.
 
 ```sh
 gh dependency-pulse check npm is-number --version 7.0.0 --json
+gh dependency-pulse check swift https://github.com/apple/swift-argument-parser --version 1.5.0
 ```
 
 Install a passing exact release from the consuming project's directory. Install supports npm, Cargo, uv, Go, and Dart Pub, runs the native manager in that directory, and preserves its output and exit status.

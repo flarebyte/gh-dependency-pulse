@@ -31,8 +31,8 @@ const checkUsage = `Usage:
   gh dependency-pulse check <ecosystem> <package> [--version <exact>] [--min-age-days <days>] [--format markdown|json] [--json]
 
 Selectors: npm, javascript, js, typescript, ts, go, golang, pypi, python, py, uv,
-           cargo, rust, maven, java, mvn, gradle, kotlin, kt, dart, pub.
-Maven and Gradle checks take a group:artifact coordinate.
+           cargo, rust, maven, java, mvn, gradle, kotlin, kt, dart, pub, swift, swiftpm, spm.
+Maven and Gradle checks take a group:artifact coordinate. Swift checks take a public GitHub HTTPS URL.
 `
 
 const installUsage = `Usage:
@@ -165,7 +165,7 @@ func (o packageOptions) prepareCheck(cmd *cobra.Command, descriptor ecosystem.De
 	request := check.Request{
 		Identity: evidence.Identity{
 			Ecosystem: descriptor.Ecosystem, OSVEcosystem: descriptor.OSVEcosystem,
-			Name: name,
+			Name: name, OSVName: descriptor.AdvisoryName(name),
 		},
 		RequireVerifiedRelease: descriptor.RequireVerifiedRelease,
 		ValidVersion:           func(v string) bool { return descriptor.ValidRelease(name, v) },
@@ -218,10 +218,14 @@ func checkRelease(ctx context.Context, descriptor ecosystem.Descriptor, request 
 }
 
 func metadataFor(client *provider.Client, descriptor ecosystem.Descriptor) check.MetadataReader {
-	if descriptor.Ecosystem == "pub" {
+	switch descriptor.Ecosystem {
+	case "pub":
 		return provider.NewPub(client)
+	case "swift":
+		return provider.NewSwift(client)
+	default:
+		return provider.NewDepsDev(client, descriptor.DepsSystem)
 	}
-	return provider.NewDepsDev(client, descriptor.DepsSystem)
 }
 
 func finishInstall(result check.Result, stderr io.Writer, launch func(name, version string) int) int {

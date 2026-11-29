@@ -41,7 +41,7 @@ func TestResolve(t *testing.T) {
 			t.Errorf("unexpected validators for %q", selector)
 		}
 	}
-	for _, selector := range []string{"NPM", "node", "swift", ""} {
+	for _, selector := range []string{"NPM", "node", "scala", ""} {
 		if _, ok := Resolve(selector); ok {
 			t.Errorf("unsupported selector accepted: %q", selector)
 		}

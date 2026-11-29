@@ -70,6 +70,7 @@ func (c *Client) Warnings() []string {
 	var warnings []string
 	for _, provider := range []struct{ host, name string }{
 		{"api.deps.dev", "deps.dev"},
+		{"api.github.com", "GitHub"},
 		{"api.osv.dev", "OSV"},
 		{"pub.dev", "pub.dev"},
 	} {
