@@ -30,8 +30,8 @@ jobs:
     needs: preflight
     uses: ./.github/workflows/build.yml
 
-  draft:
-    name: Create draft GitHub release
+  publish:
+    name: Publish GitHub release
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -44,7 +44,7 @@ jobs:
           path: release-assets
           # Downloading by ID otherwise adds an artifact-name subdirectory.
           merge-multiple: true
-      - name: Verify assets and create draft for review
+      - name: Verify assets and publish the release
         working-directory: release-assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,7 +63,7 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
             -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA" --silent
           gh release create "$RELEASE_TAG" "${assets[@]}" checksums.txt \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --draft
-      - name: Explain draft recovery
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+      - name: Explain release recovery
         if: failure()
-        run: echo 'If the version tag was created or a draft exists, inspect both before retrying or publishing. See doc/release.md#recover-a-draft.'
+        run: echo 'If publication failed after the version tag was created, see doc/release.md#recover-a-failed-release.'
