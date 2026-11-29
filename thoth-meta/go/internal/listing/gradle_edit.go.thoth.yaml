@@ -1,0 +1,23 @@
+locator: internal/listing/gradle_edit.go
+meta:
+  function_list:
+    - PlanGradleEdit
+    - checkGradleSettings
+    - gradleEditBlock
+    - gradleEditDependencies
+    - gradleEditHasPin
+    - gradleEditKotlinPlugin
+    - gradleIdentifier
+    - gradlePluginArgument
+    - gradleUnrelatedStatement
+    - insertGradlePin
+    - readGradleEditFile
+  import_files_list:
+    - bytes
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - io/fs
+    - os
+    - path/filepath
+    - strings
+  language: go

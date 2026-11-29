@@ -9,11 +9,13 @@ gh dependency-pulse check npm is-number --version 7.0.0 --json
 gh dependency-pulse check swift https://github.com/apple/swift-argument-parser --version 1.5.0
 ```
 
-Install a passing exact release from the consuming project's directory. Install supports npm, Cargo, uv, Go, and Dart Pub, runs the native manager in that directory, and preserves its output and exit status.
+Install a passing exact release from the consuming project's directory. Install supports npm, Cargo, uv, Go, Dart Pub, and Gradle, runs the native manager in that directory, and preserves its output and exit status.
 
 ```sh
 gh dependency-pulse install npm is-number --version 7.0.0
 ```
+
+Gradle installs support single-project Kotlin/JVM builds on macOS and Linux. Run from the Git checkout root with a committed Gradle wrapper and Java on PATH. See the [supported build shapes](doc/design/gh-dependency-pulse.md#03-implementation-boundary).
 
 Dart Pub checks use the public pub.dev catalog. Dart installs require the public default host. Dart may reuse the source of an existing lockfile entry.
 

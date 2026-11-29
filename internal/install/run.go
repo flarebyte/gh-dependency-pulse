@@ -32,6 +32,10 @@ func (m Manager) Run(ctx context.Context, name, version string, stdin io.Reader,
 		return 1
 	}
 
+	if m.executable == "gradlew" {
+		return m.runGradle(ctx, name, version, stdin, stdout, stderr)
+	}
+
 	path, err := exec.LookPath(m.executable)
 	if err != nil {
 		fmt.Fprintf(stderr, "%s was not found on PATH.\n", m.executable)
@@ -45,25 +49,35 @@ func (m Manager) Run(ctx context.Context, name, version string, stdin io.Reader,
 		return 1
 	}
 
+	code, _ := runNative(ctx, executable, args, m.executable, stdin, stdout, stderr)
+	return code
+}
+
+func runNative(ctx context.Context, executable string, args []string, label string, stdin io.Reader, stdout, stderr io.Writer) (code int, started bool) {
 	cmd := exec.CommandContext(ctx, executable, args...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, stdout, stderr
-	if err := cmd.Run(); err != nil {
+	if err := cmd.Start(); err != nil {
 		if ctx.Err() != nil {
 			fmt.Fprintln(stderr, "Installation cancelled.")
-			return 1
+		} else {
+			fmt.Fprintf(stderr, "Could not run %s.\n", label)
 		}
-		var exit *exec.ExitError
-		if errors.As(err, &exit) && exit.ExitCode() > 0 {
-			return exit.ExitCode()
-		}
-		fmt.Fprintf(stderr, "Could not run %s.\n", m.executable)
-		return 1
+		return 1, false
 	}
+	err := cmd.Wait()
 	if ctx.Err() != nil {
 		fmt.Fprintln(stderr, "Installation cancelled.")
-		return 1
+		return 1, true
 	}
-	return 0
+	if err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) && exit.ExitCode() > 0 {
+			return exit.ExitCode(), true
+		}
+		fmt.Fprintf(stderr, "Could not run %s.\n", label)
+		return 1, true
+	}
+	return 0, true
 }
 
 func (m Manager) writeGuidance(w io.Writer) {

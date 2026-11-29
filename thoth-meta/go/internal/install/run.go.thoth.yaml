@@ -1,6 +1,7 @@
 locator: internal/install/run.go
 meta:
-  function_list: []
+  function_list:
+    - runNative
   import_files_list:
     - context
     - errors

@@ -4,6 +4,7 @@ package install
 import (
 	"errors"
 	"os"
+	"runtime"
 	"strings"
 
 	"github.com/flarebyte/gh-dependency-pulse/internal/ecosystem"
@@ -50,6 +51,10 @@ func Resolve(id string) (Manager, bool) {
 			args: func(name, version string) []string {
 				return []string{"pub", "add", name + ":" + version}
 			}}
+	case "gradle":
+		manager = Manager{executable: "gradlew",
+			setup:    "Restore the project Gradle wrapper from version control. Install a compatible JDK if Java is missing.",
+			setupURL: "https://docs.gradle.org/current/userguide/gradle_wrapper.html"}
 	case "go":
 		manager = Manager{executable: "go",
 			setup:    "Install the latest stable Go macOS package for your Mac architecture.",
@@ -79,6 +84,9 @@ func (m Manager) ValidateOperand(name string) bool {
 
 // ValidateEnvironment checks whether the manager uses the supported default host.
 func (m Manager) ValidateEnvironment() error {
+	if m.executable == "gradlew" && runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+		return errors.New("Gradle install requires macOS or Linux. Use check gradle to check the release and Gradle to install it manually.")
+	}
 	if m.executable == "dart" {
 		switch os.Getenv("PUB_HOSTED_URL") {
 		case "", "https://pub.dev", "https://pub.dev/":

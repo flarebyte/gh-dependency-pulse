@@ -1,0 +1,9 @@
+locator: internal/install/gradle_task.go
+meta:
+  function_list:
+    - writeGradleResolveScript
+  import_files_list:
+    - fmt
+    - os
+    - strings
+  language: go

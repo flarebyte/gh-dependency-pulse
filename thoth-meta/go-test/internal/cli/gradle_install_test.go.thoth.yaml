@@ -1,0 +1,21 @@
+locator: internal/cli/gradle_install_test.go
+meta:
+  function_list:
+    - TestGradleInstallBlockedBeforePreflight
+    - TestGradleInstallUsesOneCheckAndRetainsFailedNativeEdit
+    - gradleInstallTransport
+  import_files_list:
+    - bytes
+    - context
+    - fmt
+    - io
+    - net/http
+    - os
+    - os/exec
+    - path/filepath
+    - reflect
+    - runtime
+    - strings
+    - sync
+    - testing
+  language: go

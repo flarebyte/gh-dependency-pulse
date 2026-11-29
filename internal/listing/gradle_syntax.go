@@ -17,9 +17,10 @@ type gradleDeclaration struct {
 }
 
 type gradleToken struct {
-	kind byte
-	text string
-	end  int
+	kind   byte
+	text   string
+	end    int
+	offset int
 }
 
 // parseGradleDeclarations recognizes a bounded subset of both DSLs. Nested
@@ -264,6 +265,9 @@ func gradleNamedArguments(parts [][]gradleToken) gradleDeclaration {
 	result := gradleDeclaration{Literal: group + ":" + name, Computed: computed}
 	if version != "" && !computed {
 		result.Literal += ":" + version
+		// Gradle parses strict shorthand in a single coordinate string, not
+		// in the version field of named-argument notation.
+		result.Computed = strings.Contains(version, "!!")
 	}
 	return result
 }
@@ -348,6 +352,7 @@ func lexGradle(src []byte) ([]gradleToken, error) {
 		return nil, errInvalidGradleScript
 	}
 	script := strings.TrimPrefix(string(src), "\ufeff")
+	bomSize := len(src) - len(script)
 	var tokens []gradleToken
 	var openings []int
 	for i := 0; i < len(script); {
@@ -372,7 +377,7 @@ func lexGradle(src []byte) ([]gradleToken, error) {
 					return nil, errInvalidGradleScript
 				}
 				if strings.ContainsRune(script[start:i], '\n') {
-					tokens = append(tokens, gradleToken{kind: '\n'})
+					tokens = append(tokens, gradleToken{kind: '\n', offset: start + bomSize})
 				}
 				continue
 			}
@@ -382,7 +387,7 @@ func lexGradle(src []byte) ([]gradleToken, error) {
 					return nil, errInvalidGradleScript
 				}
 				i = end
-				tokens = append(tokens, gradleToken{kind: 'x'})
+				tokens = append(tokens, gradleToken{kind: 'x', offset: start + bomSize})
 				continue
 			}
 		case '$':
@@ -392,7 +397,7 @@ func lexGradle(src []byte) ([]gradleToken, error) {
 					return nil, errInvalidGradleScript
 				}
 				i = end
-				tokens = append(tokens, gradleToken{kind: 'x'})
+				tokens = append(tokens, gradleToken{kind: 'x', offset: start + bomSize})
 				continue
 			}
 		case '\'', '"', '`':
@@ -405,7 +410,7 @@ func lexGradle(src []byte) ([]gradleToken, error) {
 			if static && script[start] != '`' {
 				kind = 's'
 			}
-			tokens = append(tokens, gradleToken{kind: kind, text: value})
+			tokens = append(tokens, gradleToken{kind: kind, text: value, offset: start + bomSize})
 			continue
 		case '(', '[', '{':
 			if len(openings) >= 256 {
@@ -427,11 +432,11 @@ func lexGradle(src []byte) ([]gradleToken, error) {
 				for i < len(script) && gradleIdentByte(script[i]) {
 					i++
 				}
-				tokens = append(tokens, gradleToken{kind: 'i', text: script[start:i]})
+				tokens = append(tokens, gradleToken{kind: 'i', text: script[start:i], offset: start + bomSize})
 				continue
 			}
 		}
-		tokens = append(tokens, gradleToken{kind: kind})
+		tokens = append(tokens, gradleToken{kind: kind, offset: start + bomSize})
 	}
 	if len(openings) != 0 {
 		return nil, errInvalidGradleScript

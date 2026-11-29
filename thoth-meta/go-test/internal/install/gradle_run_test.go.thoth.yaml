@@ -1,0 +1,18 @@
+locator: internal/install/gradle_run_test.go
+meta:
+  function_list:
+    - TestApplyGradleEditPreservesModeAndGuardsRollback
+    - TestGradlePreflightRequiresCleanCommittedWrapperAndJava
+    - TestGradleRunRestoresEditWhenWrapperCannotStart
+    - TestWriteGradleResolveScriptUsesExactModuleAndVersion
+    - assertGradleEdit
+    - makeGradleFile
+  import_files_list:
+    - bytes
+    - os
+    - os/exec
+    - path/filepath
+    - runtime
+    - strings
+    - testing
+  language: go

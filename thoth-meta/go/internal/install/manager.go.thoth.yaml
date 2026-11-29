@@ -6,5 +6,6 @@ meta:
     - errors
     - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
     - os
+    - runtime
     - strings
   language: go

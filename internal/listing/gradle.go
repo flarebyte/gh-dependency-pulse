@@ -115,6 +115,14 @@ func gradleRow(decl gradleDeclaration, descriptor ecosystem.Descriptor, catalog 
 		return row, false
 	}
 	row.Package, row.Requirement = name, displayRequirement(requirement)
+	minimum, strict := strings.CutSuffix(requirement, "!!")
+	exactRequirement, validRequirement := descriptor.ExactVersion(minimum)
+	if strict && exactRequirement != minimum {
+		validRequirement = false
+	}
+	if strict && validRequirement && !decl.Computed {
+		row.Requirement = text(requirement)
+	}
 	if unresolvedCatalogVersion {
 		return row, false
 	}
@@ -126,8 +134,8 @@ func gradleRow(decl gradleDeclaration, descriptor ecosystem.Descriptor, catalog 
 			row.Version, row.VersionSource, row.Eligible = text(exact), "locked", true
 		}
 	} else if !conflict {
-		if exact, ok := descriptor.ExactVersion(requirement); ok && descriptor.ValidRelease(name, exact) {
-			row.Version, row.VersionSource, row.Eligible = text(exact), "declared", true
+		if validRequirement && descriptor.ValidRelease(name, exactRequirement) {
+			row.Version, row.VersionSource, row.Eligible = text(exactRequirement), "declared", true
 		}
 	}
 	return row, true

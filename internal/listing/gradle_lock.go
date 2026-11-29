@@ -112,6 +112,9 @@ func gradleRequirementMatches(requirement, version string) bool {
 	if _, valid := descriptor.ExactVersion(version); !valid {
 		return false
 	}
+	if strict, ok := strings.CutSuffix(requirement, "!!"); ok {
+		return strict == version
+	}
 	switch requirement {
 	case "", version:
 		return true
