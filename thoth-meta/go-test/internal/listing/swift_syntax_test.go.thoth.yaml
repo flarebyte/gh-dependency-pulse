@@ -1,0 +1,14 @@
+locator: internal/listing/swift_syntax_test.go
+meta:
+  function_list:
+    - TestSwiftComputedRootAndEmptyPackage
+    - TestSwiftDoesNotTrustMutableOrConditionalPackage
+    - TestSwiftParsesOnlyDirectDependencies
+    - TestSwiftPreservesPrefixOfComputedDependencyArray
+    - TestSwiftPreservesReadableRowsForComputedDependencies
+    - TestSwiftRejectsMalformedOrOverdeepSource
+  import_files_list:
+    - reflect
+    - strings
+    - testing
+  language: go

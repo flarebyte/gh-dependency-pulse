@@ -1,0 +1,18 @@
+locator: internal/listing/swift_lock.go
+meta:
+  function_list:
+    - loadSwiftLock
+    - parseSwiftLock
+    - swiftPackageIdentity
+    - swiftRequirementMatches
+  import_files_list:
+    - bytes
+    - encoding/hex
+    - encoding/json
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - golang.org/x/mod/semver
+    - io/fs
+    - strings
+    - unicode/utf8
+  language: go

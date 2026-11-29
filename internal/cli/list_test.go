@@ -118,7 +118,7 @@ func TestListRejectsInvalidUsageAndMissingLocalManifest(t *testing.T) {
 	t.Chdir(child)
 	transport := offlineListTransport(t)
 	for _, args := range [][]string{
-		{"list"}, {"list", "npm", "go"}, {"list", "npm"}, {"list", "swift"},
+		{"list"}, {"list", "npm", "go"}, {"list", "npm"}, {"list", "scala"},
 		{"list", "go", "--format", "yaml"}, {"list", "go", "--min-age-days", "0"},
 		{"list", "go", "--check", "--min-age-days", "-1"}, {"check", "npm", "example", "--format", "table"},
 	} {

@@ -1,0 +1,16 @@
+locator: internal/listing/swift_syntax.go
+meta:
+  function_list:
+    - parseSwiftDeclarations
+    - swiftArguments
+    - swiftDependency
+    - swiftIdent
+    - swiftLabel
+    - swiftLiteral
+    - swiftPackageInitializer
+    - swiftPunctuation
+    - swiftRequirement
+    - swiftSkipType
+  import_files_list:
+    - errors
+  language: go

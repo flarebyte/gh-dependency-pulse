@@ -1,0 +1,10 @@
+locator: internal/listing/swift.go
+meta:
+  function_list:
+    - listSwift
+    - swiftManifestRequirement
+    - swiftRow
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+  language: go

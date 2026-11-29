@@ -50,6 +50,7 @@ var readers = map[string]func(string) (Result, error){
 	"pub":    listPub,
 	"maven":  listMaven,
 	"gradle": listGradle,
+	"swift":  listSwift,
 }
 
 // Supports reports whether the adapter can list a local manifest.

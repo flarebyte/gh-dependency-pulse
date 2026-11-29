@@ -1,0 +1,15 @@
+locator: internal/listing/swift_syntax_lexer.go
+meta:
+  function_list:
+    - lexSwiftManifest
+    - swiftComment
+    - swiftIdentifierByte
+    - swiftInterpolation
+    - swiftPair
+    - swiftRegex
+    - swiftRegexContext
+    - swiftString
+  import_files_list:
+    - strings
+    - unicode/utf8
+  language: go
