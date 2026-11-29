@@ -5,5 +5,5 @@ pypi,PYPI,PyPI,PEP 503 normalized distribution name,uv add NAME==VERSION,Python,
 go,GO,Go,"Module path, not arbitrary import path; preserve case and major-version suffix; accept exact pseudo-versions without sorting or VCS discovery",go get NAME@VERSION,Go,go,golang,go
 maven,MAVEN,Maven,group:artifact,Planned optional Maven adapter; unsupported until POM integration is specified and tested,Java,maven (mvn),java; mvn,maven
 pub,,Pub,Public pub.dev package name,dart pub add NAME:VERSION,Dart,dart pub,dart,pub
-swift,,SwiftURL,Canonical public repository URL; exact version/tag mapping must be specified,Bounded exact dependency declaration followed by swift package resolve and pin verification,Swift,Swift Package Manager,swiftpm; spm,swift
-gradle,MAVEN,Maven,group:artifact,Planned Gradle wrapper adapter; exact declaration integration must be specified,Kotlin,Gradle wrapper,kotlin; kt,maven
+swift,,SwiftURL,Canonical public GitHub HTTPS URL; verify one bare or v-prefixed tag and its published release,Bounded exact dependency declaration followed by swift package resolve and pin verification,Swift,Swift Package Manager,swiftpm; spm,swift
+gradle,MAVEN,Maven,group:artifact,Bounded strict dependency declaration followed by committed Gradle wrapper resolution and exact artifact verification,Kotlin,Gradle wrapper,kotlin; kt,maven

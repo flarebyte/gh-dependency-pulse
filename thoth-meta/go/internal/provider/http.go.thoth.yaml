@@ -11,3 +11,6 @@ meta:
     - net/http
     - time
   language: go
+  method_list:
+    - clientread
+    - clientreadAccept

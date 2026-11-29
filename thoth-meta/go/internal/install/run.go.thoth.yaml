@@ -13,3 +13,7 @@ meta:
     - runtime
     - strings
   language: go
+  method_list:
+    - managerRun
+    - managerlaunchArgs
+    - managerwriteGuidance

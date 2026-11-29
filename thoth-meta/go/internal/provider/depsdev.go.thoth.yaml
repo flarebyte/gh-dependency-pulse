@@ -9,3 +9,8 @@ meta:
     - net/http
     - net/url
   language: go
+  method_list:
+    - depsDevDefaultVersion
+    - depsDevExactRelease
+    - depsDevmatches
+    - depsDevpackageURL

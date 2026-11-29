@@ -9,7 +9,7 @@ gh dependency-pulse check npm is-number --version 7.0.0 --json
 gh dependency-pulse check swift https://github.com/apple/swift-collections --version 1.1.4
 ```
 
-Install a passing exact release from the consuming project's directory. Install supports npm, Cargo, uv, Go, Dart Pub, Gradle, and SwiftPM, runs the native manager in that directory, and preserves its output and exit status.
+Run install from the consuming project's directory to pass a checked package coordinate and exact version to the native manager. Supported managers are npm, Cargo, uv, Go, Dart Pub, Gradle, and SwiftPM. Install preserves native output and exit status. Native configuration can select a replacement source, such as a Go module `replace` directive.
 
 ```sh
 gh dependency-pulse install npm is-number --version 7.0.0

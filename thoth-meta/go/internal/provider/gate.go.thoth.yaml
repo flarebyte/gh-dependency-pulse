@@ -7,3 +7,9 @@ meta:
     - net/http
     - sync
   language: go
+  method_list:
+    - clientWarnings
+    - requestGateadmit
+    - requestGateisLimited
+    - requestGaterateLimited
+    - requestGaterelease

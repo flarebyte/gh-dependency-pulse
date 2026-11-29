@@ -17,3 +17,5 @@ meta:
     - unicode
     - unicode/utf8
   language: go
+  method_list:
+    - servicecollectAdvisories

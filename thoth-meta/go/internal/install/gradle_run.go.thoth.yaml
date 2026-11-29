@@ -10,3 +10,5 @@ meta:
     - path/filepath
     - runtime
   language: go
+  method_list:
+    - managerrunGradle

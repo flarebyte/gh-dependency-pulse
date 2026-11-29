@@ -5,3 +5,8 @@ meta:
     - mavenDescriptor
   import_files_list: []
   language: go
+  method_list:
+    - descriptorAdvisoryName
+    - descriptorExactVersion
+    - descriptorPackageName
+    - descriptorValidRelease

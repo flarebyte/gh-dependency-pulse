@@ -20,3 +20,5 @@ meta:
     - strconv
     - time
   language: go
+  method_list:
+    - batchMetadataDefaultVersion

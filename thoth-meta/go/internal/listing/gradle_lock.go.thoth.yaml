@@ -14,3 +14,5 @@ meta:
     - strings
     - unicode/utf8
   language: go
+  method_list:
+    - gradleLockresolve

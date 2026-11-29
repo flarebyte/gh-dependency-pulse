@@ -8,3 +8,5 @@ meta:
     - net/http
     - time
   language: go
+  method_list:
+    - clientAdvisoryPage

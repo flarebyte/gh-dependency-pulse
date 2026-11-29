@@ -16,3 +16,5 @@ meta:
     - io
     - strings
   language: go
+  method_list:
+    - mavenXMLToken

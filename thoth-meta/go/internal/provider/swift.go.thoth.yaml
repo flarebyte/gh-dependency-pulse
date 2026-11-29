@@ -18,3 +18,10 @@ meta:
     - strconv
     - strings
   language: go
+  method_list:
+    - swiftDefaultVersion
+    - swiftExactRelease
+    - swiftReleaseverify
+    - swiftread
+    - swiftselectTag
+    - swiftverifyRepo

@@ -5,3 +5,8 @@ meta:
     - github.com/flarebyte/gh-dependency-pulse/internal/evidence
     - time
   language: go
+  method_list:
+    - resultapplyAge
+    - resultapplyReleaseStatus
+    - resultfail
+    - resultreview

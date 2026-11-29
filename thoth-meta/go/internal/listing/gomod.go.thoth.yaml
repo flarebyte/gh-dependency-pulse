@@ -9,3 +9,6 @@ meta:
     - golang.org/x/mod/modfile
     - golang.org/x/mod/module
   language: go
+  method_list:
+    - goReplacementIndexmatch
+    - goReplacementsource

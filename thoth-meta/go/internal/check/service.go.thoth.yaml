@@ -8,3 +8,6 @@ meta:
     - sort
     - time
   language: go
+  method_list:
+    - serviceRun
+    - servicedefaultVersion

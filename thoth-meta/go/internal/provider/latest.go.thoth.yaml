@@ -6,3 +6,5 @@ meta:
     - github.com/flarebyte/gh-dependency-pulse/internal/evidence
     - sync
   language: go
+  method_list:
+    - clientLatestVersion

@@ -26,3 +26,6 @@ meta:
     - strconv
     - strings
   language: go
+  method_list:
+    - npmDocumentstring
+    - npmLockversion
