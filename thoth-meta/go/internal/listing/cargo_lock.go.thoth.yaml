@@ -1,0 +1,11 @@
+locator: internal/listing/cargo_lock.go
+meta:
+  function_list:
+    - cargoRegistry
+    - parseCargoEdge
+    - parseCargoLock
+  import_files_list:
+    - github.com/pelletier/go-toml/v2
+    - strings
+    - unicode/utf8
+  language: go

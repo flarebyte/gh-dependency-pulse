@@ -2,6 +2,7 @@ locator: internal/listing/listing.go
 meta:
   function_list:
     - Read
+    - Supports
     - asciiLetterOrDigit
     - displayPackage
     - displayRequirement

@@ -118,7 +118,7 @@ func TestListRejectsInvalidUsageAndMissingLocalManifest(t *testing.T) {
 	t.Chdir(child)
 	transport := offlineListTransport(t)
 	for _, args := range [][]string{
-		{"list"}, {"list", "npm", "go"}, {"list", "npm"}, {"list", "pypi"},
+		{"list"}, {"list", "npm", "go"}, {"list", "npm"}, {"list", "pub"},
 		{"list", "go", "--format", "yaml"}, {"list", "go", "--min-age-days", "0"},
 		{"list", "go", "--check"}, {"check", "npm", "example", "--format", "table"},
 	} {
@@ -191,5 +191,74 @@ func writeListFixture(t *testing.T, dir, file, src string) {
 	t.Helper()
 	if err := os.WriteFile(filepath.Join(dir, file), []byte(src), 0600); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestListTOMLAdaptersSelectLocalInputs(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "local")
+	if err := os.Mkdir(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	writeListFixture(t, root, "uv.lock", "not TOML")
+	writeListFixture(t, root, "Cargo.lock", "not TOML")
+	writeListFixture(t, dir, ".gh-dependency-pulse.cue", `format: "json"`)
+	writeListFixture(t, dir, "package.json", "not JSON")
+	writeListFixture(t, dir, "go.mod", "not a module")
+	writeListFixture(t, dir, "pyproject.toml", `[project]
+name = "test-project"
+dependencies = ["Typing_Extensions==4.12.2"]
+[project.optional-dependencies]
+docs = ["sphinx>=7"]
+[dependency-groups]
+test = ["pytest==8.3.2"]
+`)
+	writeListFixture(t, dir, "Cargo.toml", `[package]
+name = "test-project"
+version = "1.0.0"
+[dependencies]
+serde_json = "=1.0.140"
+[build-dependencies]
+cc = ">=1.2, <2"
+[target.'cfg(unix)'.dependencies]
+libc = { version = "=0.2.172", optional = true }
+`)
+	t.Chdir(dir)
+	t.Setenv("PATH", "")
+	transport := offlineListTransport(t)
+	for _, tc := range []struct {
+		aliases                   []string
+		ecosystem, manifest       string
+		names                     []string
+		pinnedName, pinnedVersion string
+	}{
+		{[]string{"pypi", "python", "py", "uv"}, "pypi", "pyproject.toml",
+			[]string{"pytest", "sphinx", "typing-extensions"}, "typing-extensions", "4.12.2"},
+		{[]string{"cargo", "rust"}, "cargo", "Cargo.toml",
+			[]string{"cc", "libc", "serde_json"}, "serde_json", "1.0.140"},
+	} {
+		for _, alias := range tc.aliases {
+			got := listJSON(t, transport, alias)
+			if got.Ecosystem != tc.ecosystem || got.Manifest != tc.manifest || !got.Complete ||
+				!reflect.DeepEqual(listPackages(got), tc.names) {
+				t.Fatalf("alias %q listing = %+v", alias, got)
+			}
+			if tc.ecosystem == "cargo" && (got.Packages[0].Requirement == nil || *got.Packages[0].Requirement != ">=1.2, <2") {
+				t.Fatalf("Cargo comparator requirement was not preserved: %+v", got.Packages[0])
+			}
+			pin := got.Packages[len(got.Packages)-1]
+			if pin.Package != tc.pinnedName || pin.Version == nil || *pin.Version != tc.pinnedVersion || pin.VersionSource != "declared" {
+				t.Fatalf("alias %q missing declared pin %+v", alias, pin)
+			}
+		}
+		for _, format := range []string{"markdown", "table"} {
+			var stdout, stderr bytes.Buffer
+			code := run(context.Background(), []string{"list", tc.aliases[0], "--format", format}, nil,
+				&stdout, &stderr, transport, time.Now)
+			if code != 0 || stderr.Len() != 0 || !strings.Contains(stdout.String(), "declared") ||
+				!strings.Contains(stdout.String(), "—") {
+				t.Fatalf("%s %s exit=%d stdout=%s stderr=%s", tc.ecosystem, format, code, &stdout, &stderr)
+			}
+		}
 	}
 }

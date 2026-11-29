@@ -1,0 +1,14 @@
+locator: internal/listing/python_versions.go
+meta:
+  function_list:
+    - pythonAt
+    - pythonCompareNumbers
+    - pythonConstraint
+    - pythonNumberPrefix
+    - pythonReleaseNumbers
+    - pythonVersionMatches
+  import_files_list:
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - strconv
+    - strings
+  language: go

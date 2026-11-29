@@ -28,18 +28,25 @@ type Row struct {
 	ReplacementSource string `json:"-"`
 }
 
+var readers = map[string]func(string) (Result, error){
+	"npm":   listNPM,
+	"go":    listGo,
+	"pypi":  listPython,
+	"cargo": listCargo,
+}
+
+// Supports reports whether the adapter can list a local manifest.
+func Supports(adapter string) bool {
+	return readers[adapter] != nil
+}
+
 // Read inspects the conventional inputs for one manifest adapter.
 func Read(dir, adapter string) (Result, error) {
-	var result Result
-	var err error
-	switch adapter {
-	case "npm":
-		result, err = listNPM(dir)
-	case "go":
-		result, err = listGo(dir)
-	default:
+	read := readers[adapter]
+	if read == nil {
 		return Result{}, fmt.Errorf("list is not supported for this selector")
 	}
+	result, err := read(dir)
 	if err != nil {
 		return Result{}, err
 	}
@@ -75,7 +82,7 @@ func displayRequirement(raw string) *string {
 	// Registry pins, ranges and tags can be printed. Locators and credentials
 	// may contain arbitrary source details.
 	if len(raw) > 256 || strings.ContainsFunc(raw, func(r rune) bool {
-		return !asciiLetterOrDigit(r) && !strings.ContainsRune(" .-+_*~=^<>|", r)
+		return !asciiLetterOrDigit(r) && !strings.ContainsRune(" .,-+_*~=^<>|", r)
 	}) {
 		return text("[unsupported source]")
 	}

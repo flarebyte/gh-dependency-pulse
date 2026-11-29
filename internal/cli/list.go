@@ -16,7 +16,7 @@ import (
 const listUsage = `Usage:
   gh dependency-pulse list <ecosystem> [--format markdown|json|table]
 
-Lists direct npm or Go dependencies from the current directory.
+Lists direct npm, Go, Python, or Cargo dependencies from the current directory.
 `
 
 func runList(ctx context.Context, args []string, stdout, stderr io.Writer) int {
@@ -40,7 +40,7 @@ func runList(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			return errors.New("list requires one ecosystem selector; use list --help")
 		}
 		descriptor, ok := ecosystem.Resolve(args[0])
-		if !ok || (descriptor.Manifest != "npm" && descriptor.Manifest != "go") {
+		if !ok || !listing.Supports(descriptor.Manifest) {
 			return errors.New("list is not supported for this selector")
 		}
 		if checked {

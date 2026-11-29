@@ -4,6 +4,7 @@ meta:
     - TestListEmptyPartialAndInvalidOutcomes
     - TestListRejectsExternalPrimaryLink
     - TestListRejectsInvalidUsageAndMissingLocalManifest
+    - TestListTOMLAdaptersSelectLocalInputs
     - TestOfflineListMixedProject
     - listJSON
     - listPackages

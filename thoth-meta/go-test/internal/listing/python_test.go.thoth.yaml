@@ -1,0 +1,21 @@
+locator: internal/listing/python_test.go
+meta:
+  function_list:
+    - TestPythonAmbiguousLockGroupAndEncoding
+    - TestPythonGroupIncludesNormalizeNamesAndRejectCollisions
+    - TestPythonKeepsSafeRowsFromMixedDeclarations
+    - TestPythonLockRequiresMatchingExtrasAndRoot
+    - TestPythonLockRootEdgesAndSource
+    - TestPythonManifestScopesAndPins
+    - TestPythonPartialAndInvalidManifest
+    - TestPythonRangeEvidence
+    - assertPythonRow
+    - writePythonFixture
+  import_files_list:
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - os
+    - path/filepath
+    - slices
+    - strings
+    - testing
+  language: go
