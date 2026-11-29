@@ -94,8 +94,30 @@ gh flarebyte build
 go run ./cmd/gh-dependency-pulse --help
 ```
 
-Build artifacts and checksums are written under `build/` for the targets in `.gh-flarebyte.cue`. `main.project.yaml` holds the development version.
+Local build artifacts and checksums are written under `build/` for the targets in `.gh-flarebyte.cue`.
 
 For code navigation, start at [the executable entry point](cmd/gh-dependency-pulse) and [command dispatch](internal/cli). The [check service](internal/check) evaluates evidence from [provider adapters](internal/provider). The [listing adapters](internal/listing) read manifests and lockfiles, and the [install adapters](internal/install) delegate checked releases to native managers.
 
 [Thoth metadata](thoth-meta/go) maps Go files to imports, symbols, and curated notes on key responsibilities and boundaries. Refresh the generated fields with `gh flarebyte meta`.
+
+## Build and release
+
+Run the [Build workflow](.github/workflows/build.yml) in GitHub Actions to test the code and download the binaries and checksums. It builds for Linux amd64, macOS arm64, and Windows amd64.
+
+To release, merge the intended version in [`main.project.yaml`](main.project.yaml) to the default branch. Run the [Manual release workflow](.github/workflows/release.yml) on that branch with the matching tag, such as `v0.1.0`. The workflow tests and builds that commit, then attaches the artifacts to a draft release. Review the draft on GitHub and publish it manually.
+
+From the repository checkout, the equivalent GitHub CLI commands are:
+
+```sh
+gh workflow run build.yml
+gh workflow run release.yml --ref main -f tag=v0.1.0
+```
+
+If draft creation or asset upload fails after the tag is created, check that the tag points to the workflow's tested commit. Use that run's artifacts and checksums to complete the draft under the existing tag. A new release run requires an unused tag.
+
+Once the release is published, install it with GitHub CLI:
+
+```sh
+gh extension install flarebyte/gh-dependency-pulse
+gh dependency-pulse --version
+```

@@ -19,6 +19,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// Version is set by the release build.
+var Version string
+
 const usage = `Usage:
   gh dependency-pulse check <ecosystem> <package> [--version <exact>] [--min-age-days <days>] [--format markdown|json] [--json]
   gh dependency-pulse install <ecosystem> <package> [--version <exact>] [--min-age-days <days>]
@@ -56,6 +59,9 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		return writeExit(stdout, usage)
 	}
 	if len(args) == 1 && args[0] == "--version" {
+		if Version != "" {
+			return writeExit(stdout, "gh-dependency-pulse "+Version+"\n")
+		}
 		return writeExit(stdout, "gh-dependency-pulse (development build)\n")
 	}
 	switch args[0] {

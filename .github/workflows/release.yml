@@ -1,0 +1,79 @@
+name: Manual release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag matching main.project.yaml (for example v0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Validate release request
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require the default branch and a version tag
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo 'Run the release workflow from the default branch.' >&2
+            exit 1
+          fi
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo 'Use a release tag in vMAJOR.MINOR.PATCH format.' >&2
+            exit 1
+          fi
+
+  build:
+    needs: preflight
+    uses: ./.github/workflows/build.yml
+    with:
+      release_tag: ${{ inputs.tag }}
+
+  draft:
+    name: Create draft GitHub release
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: release-assets
+      - name: Verify assets and create draft for review
+        working-directory: release-assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          assets=(
+            gh-dependency-pulse-darwin-arm64
+            gh-dependency-pulse-linux-amd64
+            gh-dependency-pulse-windows-amd64.exe
+          )
+          LC_ALL=C sha256sum "${assets[@]}" > expected-checksums.txt
+          cmp checksums.txt expected-checksums.txt
+
+          # Reserve the new tag at the exact SHA tested by the build job.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA" --silent
+          gh release create "$RELEASE_TAG" "${assets[@]}" checksums.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --draft
+      - name: Explain draft recovery
+        if: failure()
+        run: echo 'If the version tag was created or a draft exists, inspect both before retrying or publishing. See the release steps in README.md.'
