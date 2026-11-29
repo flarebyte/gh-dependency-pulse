@@ -204,11 +204,13 @@ func cargoRow(name string, raw any, scope, native string, lock cargoLock, patche
 	case !decl.valid:
 		return row, false
 	case decl.source == "workspace":
-		row.Requirement, row.ReplacementSource = text("[workspace dependency]"), "workspace"
+		row.Requirement, row.ReplacementSource, row.UnsupportedSource = text("[workspace dependency]"), "workspace", true
 	case decl.source != "" || patched[decl.name]:
-		row.Requirement, row.ReplacementSource = text("[unsupported source]"), "unsupported"
+		row.Requirement, row.ReplacementSource, row.UnsupportedSource = text("[unsupported source]"), "unsupported", true
 	default:
-		if version, source, conflict := lock.version(decl.name, decl.requirement); version != "" {
+		version, source, conflict, unsupported := lock.checkVersion(decl.name, decl.requirement)
+		row.UnsupportedSource = unsupported
+		if version != "" {
 			row.Version, row.VersionSource, row.Eligible = text(version), source, true
 		} else if !conflict {
 			if exact := cargoExact(decl.requirement); exact != "" {

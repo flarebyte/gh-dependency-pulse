@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/flarebyte/gh-dependency-pulse/internal/check"
 )
 
 type Result struct {
@@ -14,9 +16,20 @@ type Result struct {
 	Complete  bool     `json:"complete"`
 	Warnings  []string `json:"warnings"`
 	Packages  []Row    `json:"packages"`
+	Checked   bool     `json:"-"`
+}
+
+// RowCheck is present only when enrichment was requested.
+type RowCheck struct {
+	Status        string           `json:"status"`
+	Reasons       []string         `json:"reasons"`
+	AgeDays       *int64           `json:"age_days"`
+	LatestVersion *string          `json:"latest_version"`
+	Advisories    []check.Advisory `json:"advisories"`
 }
 
 type Row struct {
+	*RowCheck
 	Package       string  `json:"package"`
 	Requirement   *string `json:"requirement"`
 	Version       *string `json:"version"`
@@ -24,6 +37,7 @@ type Row struct {
 	Scope         string  `json:"scope"`
 	NativeScope   *string `json:"native_scope"`
 
+	UnsupportedSource bool   `json:"-"`
 	Eligible          bool   `json:"-"`
 	ReplacementSource string `json:"-"`
 }

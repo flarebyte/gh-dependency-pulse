@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 
@@ -33,9 +34,12 @@ func renderList(out io.Writer, format string, result listing.Result) error {
 	fmt.Fprintln(&body)
 
 	headers := []string{"Package", "Requirement", "Version", "Version source", "Scope", "Native scope"}
+	if result.Checked {
+		headers = append(headers, "Status", "Reasons", "Age (days)", "Latest version", "Advisories")
+	}
 	if format == "markdown" {
 		fmt.Fprintf(&body, "| %s |\n", strings.Join(headers, " | "))
-		fmt.Fprintln(&body, "| --- | --- | --- | --- | --- | --- |")
+		fmt.Fprintln(&body, "|"+strings.Repeat(" --- |", len(headers)))
 		for _, row := range result.Packages {
 			cells := listCells(row)
 			for i := range cells {
@@ -58,8 +62,39 @@ func renderList(out io.Writer, format string, result listing.Result) error {
 }
 
 func listCells(row listing.Row) []string {
-	return []string{row.Package, listCell(row.Requirement), listCell(row.Version),
+	cells := []string{row.Package, listCell(row.Requirement), listCell(row.Version),
 		row.VersionSource, row.Scope, listCell(row.NativeScope)}
+	if row.RowCheck == nil {
+		return cells
+	}
+	status := "Review"
+	switch row.Status {
+	case "pass":
+		status = "Pass"
+	case "fail":
+		status = "Fail"
+	}
+	age := "—"
+	if row.AgeDays != nil {
+		age = strconv.FormatInt(*row.AgeDays, 10)
+	}
+	reasons := "—"
+	if len(row.Reasons) > 0 {
+		reasons = strings.Join(row.Reasons, ", ")
+	}
+	advisories := "—"
+	if len(row.Advisories) > 0 {
+		labels := make([]string, 0, len(row.Advisories))
+		for _, advisory := range row.Advisories {
+			label := advisory.ID
+			if advisory.Title != nil {
+				label += ": " + *advisory.Title
+			}
+			labels = append(labels, label)
+		}
+		advisories = strings.Join(labels, ", ")
+	}
+	return append(cells, status, reasons, age, listCell(row.LatestVersion), advisories)
 }
 
 func listCell(value *string) string {

@@ -53,6 +53,7 @@ func listGo(dir string) (Result, error) {
 		}
 		if replacement, ok := replacements.match(req.Mod); ok {
 			row.Eligible = false
+			row.UnsupportedSource = true
 			row.ReplacementSource = replacement.source()
 			if replacement.ambiguous || replacement.target != req.Mod {
 				row.Version = nil

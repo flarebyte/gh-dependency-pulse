@@ -76,12 +76,12 @@ func loadPythonLock(dir string, project map[string]any, descriptor ecosystem.Des
 
 // version uses only the matching root edge and an unambiguous public target.
 // A present but incompatible lock cannot corroborate an exact declaration.
-func (l pythonLock) version(d pythonDeclaration, descriptor ecosystem.Descriptor) (string, bool) {
+func (l pythonLock) version(d pythonDeclaration, descriptor ecosystem.Descriptor) (string, bool, bool) {
 	if !l.present {
-		return "", false
+		return "", false, false
 	}
 	if l.root == nil {
-		return "", true
+		return "", true, false
 	}
 	edges, metadata := l.root.Dependencies, l.root.Metadata.Requires
 	var edgeConflict, metadataConflict bool
@@ -96,7 +96,7 @@ func (l pythonLock) version(d pythonDeclaration, descriptor ecosystem.Descriptor
 		metadata, metadataConflict = pythonLockGroup(l.root.Metadata.Dev, d.group, descriptor)
 	}
 	if edgeConflict || metadataConflict || (metadata != nil && !pythonMetadataMatches(metadata, d, descriptor)) {
-		return "", true
+		return "", true, false
 	}
 	var versions []string
 	seen := false
@@ -109,20 +109,20 @@ func (l pythonLock) version(d pythonDeclaration, descriptor ecosystem.Descriptor
 		if !pythonMarkersAgree(edge.Marker, d.marker) || !pythonExtrasAgree(edge.extras(), d.extra, descriptor) {
 			continue
 		}
-		version, ok := l.target(edge, descriptor)
+		version, ok, unsupported := l.target(edge, descriptor)
 		if !ok || !pythonVersionMatches(d.spec, version, descriptor) {
-			return "", true
+			return "", true, unsupported
 		}
 		versions = append(versions, version)
 	}
 	if len(versions) == 1 {
-		return versions[0], false
+		return versions[0], false, false
 	}
 	if len(versions) > 1 {
-		return "", true
+		return "", true, false
 	}
 	// A same-name root edge for another condition is not a fallback pin.
-	return "", seen
+	return "", seen, false
 }
 
 func pythonLockGroup(groups map[string][]pythonLockEdge, group string, descriptor ecosystem.Descriptor) ([]pythonLockEdge, bool) {
@@ -205,10 +205,10 @@ func pythonExtrasAgree(extras []string, declaration string, descriptor ecosystem
 	return slices.Equal(wanted, normalized)
 }
 
-func (l pythonLock) target(edge pythonLockEdge, descriptor ecosystem.Descriptor) (string, bool) {
+func (l pythonLock) target(edge pythonLockEdge, descriptor ecosystem.Descriptor) (string, bool, bool) {
 	name, _ := descriptor.PackageName(edge.Name)
 	if len(edge.Source) != 0 && !pythonPublicSource(edge.Source) {
-		return "", false
+		return "", false, true
 	}
 	var version string
 	for _, pkg := range l.packages {
@@ -221,16 +221,19 @@ func (l pythonLock) target(edge pythonLockEdge, descriptor ecosystem.Descriptor)
 		}) {
 			continue
 		}
-		if !pythonPublicSource(pkg.Source) || version != "" {
-			return "", false
+		if version != "" {
+			return "", false, false
+		}
+		if !pythonPublicSource(pkg.Source) {
+			return "", false, true
 		}
 		exact, ok := descriptor.ExactVersion(pkg.Version)
 		if !ok {
-			return "", false
+			return "", false, false
 		}
 		version = exact
 	}
-	return version, version != ""
+	return version, version != "", false
 }
 
 func pythonPublicSource(source map[string]string) bool {

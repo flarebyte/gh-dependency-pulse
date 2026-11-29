@@ -18,7 +18,9 @@ const (
 
 // Client shares bounded HTTP handling across public package providers.
 type Client struct {
-	http *http.Client
+	http   *http.Client
+	gate   *requestGate
+	latest *latestVersions
 }
 
 func NewClient(transport http.RoundTripper) *Client {
@@ -49,12 +51,23 @@ func (c *Client) readAccept(ctx context.Context, method, endpoint string, payloa
 	if payload != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
+	if c.gate != nil {
+		if !c.gate.admit(ctx, req.URL.Hostname()) {
+			return evidence.ErrRequest
+		}
+		defer c.gate.release()
+	}
 	resp, err := c.http.Do(req)
 	if err != nil {
 		return evidence.ErrRequest
 	}
 	defer resp.Body.Close()
 	switch resp.StatusCode {
+	case http.StatusTooManyRequests:
+		if c.gate != nil {
+			c.gate.rateLimited(req.URL.Hostname())
+		}
+		return evidence.ErrRequest
 	case http.StatusNotFound:
 		return evidence.ErrNotFound
 	case http.StatusOK:

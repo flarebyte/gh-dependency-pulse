@@ -22,7 +22,7 @@ import (
 const usage = `Usage:
   gh dependency-pulse check <ecosystem> <package> [--version <exact>] [--min-age-days <days>] [--format markdown|json] [--json]
   gh dependency-pulse install <ecosystem> <package> [--version <exact>] [--min-age-days <days>]
-  gh dependency-pulse list <ecosystem> [--format markdown|json|table]
+  gh dependency-pulse list <ecosystem> [--check [--min-age-days <days>]] [--format markdown|json|table]
   gh dependency-pulse --help
   gh dependency-pulse --version
 `
@@ -62,7 +62,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	case "check", "install":
 		return runPackageCommand(ctx, args, stdin, stdout, stderr, transport, now)
 	case "list":
-		return runList(ctx, args[1:], stdout, stderr)
+		return runList(ctx, args[1:], stdout, stderr, transport, now)
 	default:
 		io.WriteString(stderr, "unsupported command or arguments; use --help\n")
 		return 2
@@ -213,14 +213,15 @@ func checkRelease(ctx context.Context, descriptor ecosystem.Descriptor, request 
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	client := provider.NewClient(transport)
-	var metadata check.MetadataReader
-	if descriptor.Ecosystem == "pub" {
-		metadata = provider.NewPub(client)
-	} else {
-		metadata = provider.NewDepsDev(client, descriptor.DepsSystem)
-	}
-	service := check.Service{Metadata: metadata, Advisories: client, Now: now}
+	service := check.Service{Metadata: metadataFor(client, descriptor), Advisories: client, Now: now}
 	return service.Run(ctx, request)
+}
+
+func metadataFor(client *provider.Client, descriptor ecosystem.Descriptor) check.MetadataReader {
+	if descriptor.Ecosystem == "pub" {
+		return provider.NewPub(client)
+	}
+	return provider.NewDepsDev(client, descriptor.DepsSystem)
 }
 
 func finishInstall(result check.Result, stderr io.Writer, launch func(name, version string) int) int {

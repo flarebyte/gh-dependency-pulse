@@ -9,6 +9,7 @@ meta:
     - fmt
     - github.com/flarebyte/gh-dependency-pulse/internal/listing
     - io
+    - strconv
     - strings
     - text/tabwriter
   language: go

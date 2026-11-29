@@ -88,6 +88,12 @@ func (s Service) Run(ctx context.Context, req Request) Result {
 		result.applyAge(release.PublishedAt, checkedAt, req.MinimumAgeDays)
 	}
 
+	if ctx.Err() != nil && err != nil && !release.VerifiedIdentity &&
+		!errors.Is(err, evidence.ErrNotFound) && !errors.Is(err, evidence.ErrIdentityMismatch) {
+		// Cancellation interrupted required metadata before advisory work began.
+		sort.Strings(result.Reasons)
+		return result
+	}
 	canQueryAdvisories := !errors.Is(err, evidence.ErrIdentityMismatch) &&
 		(release.VerifiedIdentity || !req.RequireVerifiedRelease)
 	complete := canQueryAdvisories && s.collectAdvisories(ctx, req.Identity, version, &result)

@@ -176,18 +176,23 @@ func listNPM(dir string) (Result, error) {
 			validName := ecosystem.ValidNPMName(name)
 			row := Row{
 				Package: displayPackage(name), Scope: group.scope, NativeScope: text(group.key),
-				VersionSource: "unknown",
+				VersionSource: "unknown", UnsupportedSource: !validName,
 			}
 			if validRequirement {
-				if npmLocalRequirement(*requirement) {
+				if npmUnsupportedRequirement(*requirement) {
+					row.UnsupportedSource = true
 					row.Requirement = text("[unsupported source]")
 				} else {
 					row.Requirement = displayRequirement(*requirement)
 				}
 			}
 			if validName && validRequirement {
-				if version, source := lock.version(name, group.key, *requirement); version != "" {
-					row.Version, row.VersionSource, row.Eligible = text(version), source, true
+				if !row.UnsupportedSource {
+					version, source, unsupported := lock.version(name, group.key, *requirement)
+					row.UnsupportedSource = unsupported
+					if version != "" {
+						row.Version, row.VersionSource, row.Eligible = text(version), source, true
+					}
 				}
 			} else {
 				badEntry = true
@@ -202,9 +207,9 @@ func listNPM(dir string) (Result, error) {
 	return result, nil
 }
 
-func (lock npmLock) version(name, group, requirement string) (string, string) {
+func (lock npmLock) version(name, group, requirement string) (string, string, bool) {
 	if lock.conflict {
-		return "", ""
+		return "", "", false
 	}
 	path := "node_modules/" + name
 	if lock.legacy {
@@ -217,58 +222,59 @@ func (lock npmLock) version(name, group, requirement string) (string, string) {
 		if hasDep {
 			var locked *string
 			if json.Unmarshal(groupRequirement, &locked) != nil || locked == nil || *locked != requirement {
-				return "", ""
+				return "", "", false
 			}
 		} else if exists {
-			return "", ""
+			return "", "", false
 		}
 	}
 	if exists {
-		version := npmRegistryPin(raw, name)
+		version, unsupported := npmRegistryPin(raw, name)
+		if unsupported {
+			return "", "", true
+		}
 		if version == "" || !npmRequirementMatches(requirement, version) {
-			return "", ""
+			return "", "", false
 		}
 		if !lock.legacy {
-			return version, "locked"
+			return version, "locked", false
 		}
 	}
 	if exact := npmExactRequirement(requirement); exact != "" {
-		return exact, "declared"
+		return exact, "declared", false
 	}
-	return "", ""
+	return "", "", false
 }
 
-func npmRegistryPin(raw []byte, name string) string {
+func npmRegistryPin(raw []byte, name string) (string, bool) {
 	node, err := npmObject(raw)
 	if err != nil {
-		return ""
+		return "", false
 	}
 	for _, key := range []string{"link", "inBundle", "bundled"} {
 		if flag, exists := node[key]; exists && string(flag) != "false" {
-			return ""
+			return "", true
 		}
 	}
 	version := node.string("version")
 	if !ecosystem.ValidNPMVersion(version) {
-		return ""
+		return "", false
 	}
 	if value, exists := node["name"]; exists && (len(value) == 0 || node.string("name") != name) {
-		return ""
+		return "", false
 	}
-	if _, exists := node["resolved"]; exists && !npmPublicTarball(node.string("resolved"), name, version) {
-		return ""
+	if _, exists := node["resolved"]; exists {
+		source, err := url.Parse(node.string("resolved"))
+		if err != nil || source.Scheme != "https" || !strings.EqualFold(source.Host, "registry.npmjs.org") ||
+			source.User != nil || source.RawQuery != "" || source.ForceQuery || source.Fragment != "" {
+			return "", true
+		}
+		base := name[strings.LastIndexByte(name, '/')+1:]
+		if source.Path != "/"+name+"/-/"+base+"-"+version+".tgz" {
+			return "", false
+		}
 	}
-	return version
-}
-
-func npmPublicTarball(raw, name, version string) bool {
-	source, err := url.Parse(raw)
-	if err != nil || source.Scheme != "https" || !strings.EqualFold(source.Host, "registry.npmjs.org") ||
-		source.User != nil || source.RawQuery != "" || source.ForceQuery || source.Fragment != "" {
-		return false
-	}
-	base := name[strings.LastIndexByte(name, '/')+1:]
-	return source.Path == "/"+name+"/-/"+base+"-"+version+".tgz"
+	return version, false
 }
 
 var npmDistTag = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_.-]*$`)
@@ -284,6 +290,10 @@ func npmExactRequirement(requirement string) string {
 		return version
 	}
 	return ""
+}
+
+func npmUnsupportedRequirement(requirement string) bool {
+	return npmLocalRequirement(requirement) || strings.ContainsAny(requirement, "/:@\\")
 }
 
 func npmLocalRequirement(requirement string) bool {

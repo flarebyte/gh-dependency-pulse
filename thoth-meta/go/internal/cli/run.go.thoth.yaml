@@ -5,6 +5,7 @@ meta:
     - RunContext
     - checkRelease
     - finishInstall
+    - metadataFor
     - run
     - runPackageCommand
     - writeExit

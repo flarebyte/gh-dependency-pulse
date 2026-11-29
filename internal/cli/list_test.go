@@ -120,7 +120,7 @@ func TestListRejectsInvalidUsageAndMissingLocalManifest(t *testing.T) {
 	for _, args := range [][]string{
 		{"list"}, {"list", "npm", "go"}, {"list", "npm"}, {"list", "pub"},
 		{"list", "go", "--format", "yaml"}, {"list", "go", "--min-age-days", "0"},
-		{"list", "go", "--check"}, {"check", "npm", "example", "--format", "table"},
+		{"list", "go", "--check", "--min-age-days", "-1"}, {"check", "npm", "example", "--format", "table"},
 	} {
 		var stdout, stderr bytes.Buffer
 		if code := run(context.Background(), args, nil, &stdout, &stderr, transport, time.Now); code != 2 ||

@@ -5,21 +5,27 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
+	"strconv"
+	"time"
 
+	"github.com/flarebyte/gh-dependency-pulse/internal/check"
 	"github.com/flarebyte/gh-dependency-pulse/internal/ecosystem"
+	"github.com/flarebyte/gh-dependency-pulse/internal/evidence"
 	"github.com/flarebyte/gh-dependency-pulse/internal/listing"
 	"github.com/flarebyte/gh-dependency-pulse/internal/projectconfig"
+	"github.com/flarebyte/gh-dependency-pulse/internal/provider"
 	"github.com/spf13/cobra"
 )
 
 const listUsage = `Usage:
-  gh dependency-pulse list <ecosystem> [--format markdown|json|table]
+  gh dependency-pulse list <ecosystem> [--check [--min-age-days <days>]] [--format markdown|json|table]
 
 Lists direct npm, Go, Python, or Cargo dependencies from the current directory.
 `
 
-func runList(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+func runList(ctx context.Context, args []string, stdout, stderr io.Writer, transport http.RoundTripper, now func() time.Time) int {
 	var format, minimumAge string
 	var checked bool
 	var code int
@@ -43,10 +49,7 @@ func runList(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		if !ok || !listing.Supports(descriptor.Manifest) {
 			return errors.New("list is not supported for this selector")
 		}
-		if checked {
-			return errors.New("list --check is not supported yet")
-		}
-		if flags.Changed("min-age-days") {
+		if !checked && flags.Changed("min-age-days") {
 			return errors.New("list --min-age-days requires --check")
 		}
 		dir, err := os.Getwd()
@@ -56,6 +59,13 @@ func runList(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		defaults, err := projectconfig.Load(dir)
 		if err != nil {
 			return err
+		}
+		age := defaults.MinAgeDays
+		if flags.Changed("min-age-days") {
+			age, err = strconv.Atoi(minimumAge)
+			if err != nil || age < 0 {
+				return errors.New("--min-age-days requires a nonnegative integer")
+			}
 		}
 		if !flags.Changed("format") {
 			format = defaults.Format
@@ -67,7 +77,22 @@ func runList(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			return err
 		}
-		if err := renderList(stdout, format, result); err != nil || !result.Complete {
+		passed := true
+		if checked {
+			if len(result.Packages) > listing.MaxCheckedRows {
+				if err := renderList(stdout, format, result); err != nil {
+					return errors.New("could not write the plain dependency listing")
+				}
+				if flusher, ok := stdout.(interface{ Flush() error }); ok {
+					if err := flusher.Flush(); err != nil {
+						return errors.New("could not flush the plain dependency listing")
+					}
+				}
+				return fmt.Errorf("list --check supports at most %d direct dependency rows", listing.MaxCheckedRows)
+			}
+			passed = checkListing(ctx, &result, descriptor, age, transport, now)
+		}
+		if err := renderList(stdout, format, result); err != nil || !result.Complete || !passed {
 			code = 1
 		}
 		return nil
@@ -77,4 +102,37 @@ func runList(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	return code
+}
+
+type batchMetadata struct {
+	check.MetadataReader
+	client *provider.Client
+}
+
+func (m batchMetadata) DefaultVersion(ctx context.Context, identity evidence.Identity) (string, error) {
+	return m.client.LatestVersion(ctx, identity, m.MetadataReader.DefaultVersion)
+}
+
+func checkListing(ctx context.Context, result *listing.Result, descriptor ecosystem.Descriptor, age int, transport http.RoundTripper, now func() time.Time) bool {
+	result.Checked = true
+	client := provider.NewBatchClient(transport)
+	passed := listing.Enrich(ctx, result, func(ctx context.Context, row listing.Row) check.Result {
+		name, nameOK := descriptor.PackageName(row.Package)
+		version, versionOK := descriptor.ExactVersion(*row.Version)
+		if !nameOK || !versionOK || !descriptor.ValidRelease(name, version) {
+			return check.Result{Status: "review", Reasons: []string{"EXACT_VERSION_UNKNOWN"}}
+		}
+		service := check.Service{
+			Metadata:   batchMetadata{MetadataReader: metadataFor(client, descriptor), client: client},
+			Advisories: client, Now: now,
+		}
+		return service.Run(ctx, check.Request{
+			Identity: evidence.Identity{Ecosystem: descriptor.Ecosystem, OSVEcosystem: descriptor.OSVEcosystem, Name: name},
+			Version:  version, MinimumAgeDays: age, IncludeLatest: true,
+			RequireVerifiedRelease: descriptor.RequireVerifiedRelease,
+			ValidVersion:           func(v string) bool { return descriptor.ValidRelease(name, v) },
+		})
+	})
+	result.Warnings = append(result.Warnings, client.Warnings()...)
+	return passed
 }

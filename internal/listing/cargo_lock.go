@@ -79,13 +79,13 @@ func parseCargoEdge(raw string) (cargoEdge, bool) {
 	return edge, true
 }
 
-func (lock cargoLock) version(name, constraint string) (version, source string, conflict bool) {
+func (lock cargoLock) checkVersion(name, constraint string) (version, source string, conflict, unsupported bool) {
 	if lock.conflict {
-		return "", "", true
+		return "", "", true, false
 	}
 	edges := lock.edges[name]
 	if len(edges) == 0 {
-		return "", "", false
+		return "", "", false, false
 	}
 	for _, edge := range edges {
 		var match *cargoPackage
@@ -94,25 +94,29 @@ func (lock cargoLock) version(name, constraint string) (version, source string, 
 				continue
 			}
 			if match != nil {
-				return "", "", true
+				return "", "", true, false
 			}
 			match = &pkg
 		}
 		if match == nil {
-			return "", "", true
+			return "", "", true, false
 		}
-		if !cargoRegistry(match.Source) || !cargoMatches(constraint, match.Version) {
+		if !cargoMatches(constraint, match.Version) {
+			continue
+		}
+		if !cargoRegistry(match.Source) {
+			unsupported = true
 			continue
 		}
 		if version != "" {
-			return "", "", true
+			return "", "", true, false
 		}
 		version = match.Version
 	}
 	if version == "" {
-		return "", "", true
+		return "", "", true, unsupported
 	}
-	return version, "locked", false
+	return version, "locked", false, false
 }
 
 func cargoRegistry(source string) bool {

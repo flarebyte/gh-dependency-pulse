@@ -11,6 +11,7 @@ meta:
   import_files_list:
     - cmp
     - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/check
     - slices
     - strings
   language: go

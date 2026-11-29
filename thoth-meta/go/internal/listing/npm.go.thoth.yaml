@@ -7,11 +7,11 @@ meta:
     - npmLocalRequirement
     - npmNumericPrefix
     - npmObject
-    - npmPublicTarball
     - npmRegistryPin
     - npmRequirementMatches
     - npmRootConflict
     - npmStableConjunction
+    - npmUnsupportedRequirement
     - parseNPMLock
   import_files_list:
     - bytes

@@ -47,10 +47,11 @@ func listPython(dir string) (Result, error) {
 	}
 	for _, dep := range declarations {
 		row := Row{Package: dep.name, Requirement: dep.display(), Scope: dep.scope,
-			NativeScope: text(dep.group), VersionSource: "unknown"}
+			NativeScope: text(dep.group), VersionSource: "unknown", UnsupportedSource: dep.unsupported}
 		if !dep.unsupported && lockErr == nil {
 			pin, _ := pythonExactPin(dep.spec, descriptor)
-			locked, conflict := lock.version(dep, descriptor)
+			locked, conflict, unsupported := lock.version(dep, descriptor)
+			row.UnsupportedSource = unsupported
 			switch {
 			case locked != "":
 				row.Version, row.VersionSource, row.Eligible = text(locked), "locked", true

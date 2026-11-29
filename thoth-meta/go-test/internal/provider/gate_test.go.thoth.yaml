@@ -1,0 +1,14 @@
+locator: internal/provider/gate_test.go
+meta:
+  function_list:
+    - TestBatchClientBoundsHTTPRequestsAcrossProviders
+    - TestBatchClientStopsOnlyRateLimitedProvider
+  import_files_list:
+    - context
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - net/http
+    - strings
+    - testing
+    - time
+  language: go
