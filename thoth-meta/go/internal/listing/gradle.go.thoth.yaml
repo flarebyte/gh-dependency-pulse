@@ -1,0 +1,17 @@
+locator: internal/listing/gradle.go
+meta:
+  function_list:
+    - gradleBuildFile
+    - gradleRow
+    - gradleScope
+    - gradleWarning
+    - listGradle
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - io/fs
+    - os
+    - path/filepath
+    - slices
+    - strings
+  language: go

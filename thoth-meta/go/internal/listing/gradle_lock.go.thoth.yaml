@@ -1,0 +1,18 @@
+locator: internal/listing/gradle_lock.go
+meta:
+  function_list:
+    - compareGradleNumericVersions
+    - gradleNumericVersion
+    - gradleRequirementMatches
+    - loadGradleLock
+    - parseGradleLock
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - golang.org/x/mod/semver
+    - io/fs
+    - strings
+    - unicode/utf8
+  language: go
+  method_list:
+    - gradleLockresolve

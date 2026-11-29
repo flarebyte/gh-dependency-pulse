@@ -1,0 +1,19 @@
+locator: internal/cli/swift_check_test.go
+meta:
+  function_list:
+    - TestCheckSwiftEvidenceUnavailable
+    - TestCheckSwiftMissingPublicationDate
+    - TestCheckSwiftPublishedReleaseAndDefault
+    - swiftCheckTransport
+    - swiftFixtureRef
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - fmt
+    - io
+    - net/http
+    - reflect
+    - strings
+    - testing
+  language: go

@@ -1,0 +1,27 @@
+locator: internal/listing/gradle_syntax.go
+meta:
+  function_list:
+    - gradleArgument
+    - gradleArguments
+    - gradleCentralRepositories
+    - gradleCommentEnd
+    - gradleConfiguration
+    - gradleIdent
+    - gradleIdentByte
+    - gradleIdentStart
+    - gradleInterpolationEnd
+    - gradleLineEnd
+    - gradleNamedArguments
+    - gradleSlashCanOpen
+    - gradleSlashEnd
+    - gradleStatement
+    - gradleStatementEnd
+    - gradleString
+    - gradleTrim
+    - lexGradle
+    - parseGradleDeclarations
+  import_files_list:
+    - errors
+    - strings
+    - unicode/utf8
+  language: go

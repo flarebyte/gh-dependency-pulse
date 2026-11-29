@@ -1,0 +1,19 @@
+locator: internal/projectconfig/load_test.go
+meta:
+  function_list:
+    - TestLoadDefaults
+    - TestLoadInvalid
+    - TestLoadInvalidFile
+    - TestLoadReportsUnreadableGitBoundary
+    - TestLoadSearch
+    - TestLoadStopsAtNearestGitBoundary
+    - TestLoadSymlink
+    - TestLoadUnreadableConfig
+    - writeFile
+  import_files_list:
+    - os
+    - path/filepath
+    - runtime
+    - strings
+    - testing
+  language: go

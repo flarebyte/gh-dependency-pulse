@@ -1,0 +1,16 @@
+locator: internal/check/policy.go
+meta:
+  function_list: []
+  import_files_list:
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - time
+  language: go
+  method_list:
+    - resultapplyAge
+    - resultapplyReleaseStatus
+    - resultfail
+    - resultreview
+  purpose: Apply shared release-age and release-status policy.
+  responsibilities:
+    - Derive whole-day release age when publication time is usable.
+    - Escalate verdicts from pass to review or fail without downgrading an existing failure.

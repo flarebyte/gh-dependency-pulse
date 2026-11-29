@@ -1,0 +1,23 @@
+locator: internal/listing/listing.go
+meta:
+  architecture_notes: Reader-specific check eligibility stays internal. Optional enrichment builds on this listing.
+  function_list:
+    - Read
+    - Supports
+    - asciiLetterOrDigit
+    - displayPackage
+    - displayRequirement
+    - text
+    - value
+  import_files_list:
+    - cmp
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/check
+    - slices
+    - strings
+  language: go
+  purpose: Define a common offline listing across local manifest formats.
+  responsibilities:
+    - Dispatch to the selected manifest reader.
+    - Normalize empty lists and order dependency rows consistently.
+    - Record exact versions and their provenance alongside declared requirements.

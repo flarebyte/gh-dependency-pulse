@@ -1,0 +1,7 @@
+locator: internal/install/gradle_replace.go
+meta:
+  function_list:
+    - applyGradleEdit
+  import_files_list:
+    - errors
+  language: go

@@ -1,0 +1,33 @@
+locator: internal/provider/swift.go
+meta:
+  architecture_notes: The latest published release supplies the default candidate. Repository and release evidence use GitHub REST.
+  function_list:
+    - NewSwift
+    - swiftEqualASCII
+    - swiftRefURLMatches
+    - validSwiftReleaseVersion
+  import_files_list:
+    - context
+    - encoding/hex
+    - encoding/json
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - golang.org/x/mod/semver
+    - net/http
+    - net/url
+    - regexp
+    - strconv
+    - strings
+  language: go
+  method_list:
+    - swiftDefaultVersion
+    - swiftExactRelease
+    - swiftReleaseverify
+    - swiftread
+    - swiftselectTag
+    - swiftverifyRepo
+  purpose: Verify Swift release evidence against a public GitHub repository.
+  responsibilities:
+    - Verify repository identity and visibility.
+    - Require one matching bare or v-prefixed version tag for an exact lookup.
+    - Verify the corresponding published GitHub release and report its publication time.

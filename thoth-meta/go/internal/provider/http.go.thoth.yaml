@@ -1,0 +1,16 @@
+locator: internal/provider/http.go
+meta:
+  function_list:
+    - NewClient
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - io
+    - net/http
+    - time
+  language: go
+  method_list:
+    - clientread
+    - clientreadAccept

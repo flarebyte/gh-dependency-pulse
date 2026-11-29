@@ -1,0 +1,15 @@
+locator: internal/install/gradle_preflight.go
+meta:
+  function_list:
+    - gradleGit
+    - gradlePreflight
+  import_files_list:
+    - bytes
+    - context
+    - errors
+    - fmt
+    - os
+    - os/exec
+    - path/filepath
+    - strings
+  language: go

@@ -1,0 +1,19 @@
+locator: internal/listing/batch_test.go
+meta:
+  function_list:
+    - TestEnrichActiveCancellationPreservesKnownFailure
+    - TestEnrichBatchDeadlineCountsAllRows
+    - TestEnrichBatchTimeoutKeepsStartedAndQueuedResults
+    - TestEnrichKeepsRowsAndChecksDistinctReleases
+    - TestEnrichLimitsConcurrentWorkers
+    - TestEnrichWorkerTimeoutAndCancellation
+    - batchFixture
+  import_files_list:
+    - context
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/check
+    - reflect
+    - sync/atomic
+    - testing
+    - time
+  language: go

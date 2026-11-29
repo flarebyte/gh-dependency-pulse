@@ -1,0 +1,19 @@
+locator: internal/provider/pub_test.go
+meta:
+  function_list:
+    - TestPubCancelledBeforeRequest
+    - TestPubDefaultAndExactShareHostedListing
+    - TestPubDefaultMissingOrConflicting
+    - TestPubExactRejectsUnverifiedRelease
+    - TestPubExactRetractionAndInvalidDate
+    - pubFixture
+  import_files_list:
+    - context
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - io
+    - net/http
+    - strings
+    - testing
+    - time
+  language: go

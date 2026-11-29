@@ -1,0 +1,12 @@
+locator: internal/listing/gradle_edit_test.go
+meta:
+  function_list:
+    - TestGradleListingStrictPin
+    - TestPlanGradleEdit
+    - TestPlanGradleEditRejectsUnsupportedDeclarations
+    - TestPlanGradleEditRejectsUnsupportedSettings
+  import_files_list:
+    - bytes
+    - strings
+    - testing
+  language: go

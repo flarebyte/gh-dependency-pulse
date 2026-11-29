@@ -1,0 +1,25 @@
+locator: internal/listing/cargo.go
+meta:
+  function_list:
+    - addCargoGroups
+    - cargoKeys
+    - cargoLocalName
+    - cargoNameValid
+    - cargoPatchedNames
+    - cargoRoot
+    - cargoRow
+    - cargoWarn
+    - listCargo
+    - loadCargoLock
+    - parseCargoDeclaration
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - github.com/pelletier/go-toml/v2
+    - io/fs
+    - regexp
+    - slices
+    - strings
+    - unicode
+    - unicode/utf8
+  language: go

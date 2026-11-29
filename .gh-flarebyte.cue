@@ -92,7 +92,7 @@ repository: {
 	}
 }
 
-// Build the development CLI skeleton; package operations remain unimplemented.
+// Build the CLI for the supported release platforms.
 build: {
 	mainPackage: "./cmd/gh-dependency-pulse"
 	mode:                "binary"

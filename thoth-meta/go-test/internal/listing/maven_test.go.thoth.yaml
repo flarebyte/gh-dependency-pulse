@@ -1,0 +1,16 @@
+locator: internal/listing/maven_test.go
+meta:
+  function_list:
+    - TestMavenAcceptsUTF8BOM
+    - TestMavenDetectsPrivateRepositoriesAndMalformedField
+    - TestMavenListsDirectDependenciesAndScope
+    - TestMavenPreservesRowsWithUnknownVersionOrSource
+    - TestMavenRejectsMissingOrMalformedXML
+    - writeMavenFixture
+  import_files_list:
+    - encoding/json
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go

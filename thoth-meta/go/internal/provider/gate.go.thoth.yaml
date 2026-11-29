@@ -1,0 +1,15 @@
+locator: internal/provider/gate.go
+meta:
+  function_list:
+    - NewBatchClient
+  import_files_list:
+    - context
+    - net/http
+    - sync
+  language: go
+  method_list:
+    - clientWarnings
+    - requestGateadmit
+    - requestGateisLimited
+    - requestGaterateLimited
+    - requestGaterelease

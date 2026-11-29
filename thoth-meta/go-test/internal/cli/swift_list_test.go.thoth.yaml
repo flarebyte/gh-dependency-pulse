@@ -1,0 +1,15 @@
+locator: internal/cli/swift_list_test.go
+meta:
+  function_list:
+    - TestSwiftListAliasesAndCheckedPins
+    - TestSwiftListRetainsComputedPartialResult
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - github.com/flarebyte/gh-dependency-pulse/internal/listing
+    - reflect
+    - strings
+    - testing
+    - time
+  language: go

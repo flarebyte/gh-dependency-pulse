@@ -1,0 +1,12 @@
+locator: internal/ecosystem/mapped.go
+meta:
+  function_list:
+    - validGoName
+    - validGoRelease
+    - validGoVersion
+    - validMavenVersion
+  import_files_list:
+    - golang.org/x/mod/module
+    - regexp
+    - strings
+  language: go

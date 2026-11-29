@@ -1,0 +1,9 @@
+locator: internal/listing/listing_test.go
+meta:
+  function_list:
+    - TestReadOmitsSensitiveManifestDetails
+    - TestReadSortsRowsAndNormalizesEmptyResults
+  import_files_list:
+    - reflect
+    - testing
+  language: go

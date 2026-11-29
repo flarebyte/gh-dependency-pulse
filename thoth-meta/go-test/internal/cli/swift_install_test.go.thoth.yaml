@@ -1,0 +1,14 @@
+locator: internal/cli/swift_install_test.go
+meta:
+  function_list:
+    - TestSwiftInstallPreflightLeavesManifestUntouched
+    - TestSwiftInstallResolvesCheckedPin
+  import_files_list:
+    - bytes
+    - context
+    - os
+    - path/filepath
+    - runtime
+    - strings
+    - testing
+  language: go

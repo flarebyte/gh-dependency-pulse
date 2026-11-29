@@ -1,0 +1,25 @@
+locator: internal/install/run.go
+meta:
+  architecture_notes: The shared runner reports whether the process started so a manifest adapter can restore its own edit on startup failure.
+  function_list:
+    - runNative
+  import_files_list:
+    - context
+    - errors
+    - fmt
+    - io
+    - os
+    - os/exec
+    - path/filepath
+    - runtime
+    - strings
+  language: go
+  method_list:
+    - managerRun
+    - managerlaunchArgs
+    - managerwriteGuidance
+  purpose: Run a checked install through the selected native manager.
+  responsibilities:
+    - Validate the exact coordinate and locate the executable or delegate to the project wrapper.
+    - Pass arguments and streams directly to the native process.
+    - Preserve native failure status and report startup or cancellation failures.

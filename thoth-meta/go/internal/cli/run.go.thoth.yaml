@@ -1,0 +1,36 @@
+locator: internal/cli/run.go
+meta:
+  architecture_notes: The CLI wires the metadata and advisory readers into the check service. The install manager owns native invocation.
+  function_list:
+    - Run
+    - RunContext
+    - checkRelease
+    - finishInstall
+    - metadataFor
+    - run
+    - runPackageCommand
+    - writeExit
+  import_files_list:
+    - context
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/check
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - github.com/flarebyte/gh-dependency-pulse/internal/install
+    - github.com/flarebyte/gh-dependency-pulse/internal/projectconfig
+    - github.com/flarebyte/gh-dependency-pulse/internal/provider
+    - github.com/spf13/cobra
+    - io
+    - net/http
+    - os
+    - strconv
+    - time
+  language: go
+  method_list:
+    - packageOptionscheckFormat
+    - packageOptionsprepareCheck
+  purpose: Orchestrate release checks and checked native installs.
+  responsibilities:
+    - Resolve the selector and validate package coordinates and flags.
+    - Apply project defaults and run the shared release check.
+    - Render the check result or pass a successful exact release to the install manager.

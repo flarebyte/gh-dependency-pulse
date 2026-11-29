@@ -1,0 +1,10 @@
+locator: internal/ecosystem/npm_test.go
+meta:
+  function_list:
+    - TestResolve
+    - TestValidNPMName
+    - TestValidNPMVersion
+  import_files_list:
+    - strings
+    - testing
+  language: go

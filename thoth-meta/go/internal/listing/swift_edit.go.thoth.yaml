@@ -1,0 +1,23 @@
+locator: internal/listing/swift_edit.go
+meta:
+  function_list:
+    - PlanSwiftEdit
+    - insertSwiftArrayPin
+    - readSwiftEditManifest
+    - swiftEditHasPin
+    - swiftEditIndent
+    - swiftEditInsert
+    - swiftEditNewline
+    - swiftEditSite
+    - swiftEditSpacing
+    - swiftEditToolsSupported
+  import_files_list:
+    - bytes
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - os
+    - path/filepath
+    - regexp
+    - strconv
+    - strings
+  language: go

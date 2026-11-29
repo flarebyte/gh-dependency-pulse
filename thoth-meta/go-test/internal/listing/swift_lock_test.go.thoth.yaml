@@ -1,0 +1,17 @@
+locator: internal/listing/swift_lock_test.go
+meta:
+  function_list:
+    - TestLoadSwiftResolved
+    - TestSwiftResolvedRejectsConflictingPins
+    - TestSwiftResolvedRejectsMalformedLock
+    - TestSwiftResolvedSchemas
+    - TestSwiftResolvedVersionEvidence
+    - swiftLockFixture
+    - swiftLockPin
+  import_files_list:
+    - fmt
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go

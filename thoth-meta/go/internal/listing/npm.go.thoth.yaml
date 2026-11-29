@@ -1,0 +1,31 @@
+locator: internal/listing/npm.go
+meta:
+  function_list:
+    - listNPM
+    - loadNPMLock
+    - npmExactRequirement
+    - npmLocalRequirement
+    - npmNumericPrefix
+    - npmObject
+    - npmRegistryPin
+    - npmRequirementMatches
+    - npmRootConflict
+    - npmStableConjunction
+    - npmUnsupportedRequirement
+    - parseNPMLock
+  import_files_list:
+    - bytes
+    - encoding/json
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - golang.org/x/mod/semver
+    - io
+    - io/fs
+    - net/url
+    - regexp
+    - strconv
+    - strings
+  language: go
+  method_list:
+    - npmDocumentstring
+    - npmLockversion

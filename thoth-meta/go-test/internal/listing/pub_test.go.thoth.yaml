@@ -1,0 +1,18 @@
+locator: internal/listing/pub_test.go
+meta:
+  function_list:
+    - TestPubListingAllowsNullManifestSectionsAndEmptyLock
+    - TestPubListingHandlesInvalidFilesAndUnverifiedWorkspace
+    - TestPubListingRejectsConflictingLockEvidence
+    - TestPubListingUsesDirectHostedLocksAndOverrides
+    - TestPubRangeEvidence
+  import_files_list:
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - maps
+    - os
+    - path/filepath
+    - runtime
+    - strings
+    - testing
+  language: go

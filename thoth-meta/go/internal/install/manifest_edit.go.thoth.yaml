@@ -1,0 +1,14 @@
+locator: internal/install/manifest_edit.go
+meta:
+  function_list:
+    - applyManifestEdit
+    - readRegularProjectFile
+    - replaceManifest
+  import_files_list:
+    - bytes
+    - errors
+    - fmt
+    - io
+    - os
+    - path/filepath
+  language: go

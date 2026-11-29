@@ -1,0 +1,14 @@
+locator: internal/cli/render.go
+meta:
+  function_list:
+    - displayText
+    - escapeMarkdown
+    - renderCheck
+  import_files_list:
+    - encoding/json
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/check
+    - io
+    - strconv
+    - strings
+  language: go

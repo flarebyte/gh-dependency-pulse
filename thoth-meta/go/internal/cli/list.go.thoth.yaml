@@ -1,0 +1,30 @@
+locator: internal/cli/list.go
+meta:
+  architecture_notes: Plain listing is offline. The checked path enriches the same listing result.
+  function_list:
+    - checkListing
+    - runList
+  import_files_list:
+    - context
+    - errors
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/check
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - github.com/flarebyte/gh-dependency-pulse/internal/listing
+    - github.com/flarebyte/gh-dependency-pulse/internal/projectconfig
+    - github.com/flarebyte/gh-dependency-pulse/internal/provider
+    - github.com/spf13/cobra
+    - io
+    - net/http
+    - os
+    - strconv
+    - time
+  language: go
+  method_list:
+    - batchMetadataDefaultVersion
+  purpose: Orchestrate dependency listing and optional release checks for listed rows.
+  responsibilities:
+    - Load the selected manifest through its listing adapter.
+    - Apply command defaults and render the listing.
+    - Enforce the row limit before starting remote enrichment.

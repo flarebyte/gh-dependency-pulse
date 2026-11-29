@@ -1,0 +1,20 @@
+locator: internal/listing/python.go
+meta:
+  function_list:
+    - listPython
+    - parsePythonDeclaration
+    - pythonDeclarations
+    - pythonExactPin
+    - walkPythonGroup
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - github.com/pelletier/go-toml/v2
+    - maps
+    - regexp
+    - slices
+    - strings
+    - unicode/utf8
+  language: go
+  method_list:
+    - pythonDeclarationdisplay

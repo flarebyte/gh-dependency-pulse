@@ -1,0 +1,22 @@
+locator: internal/provider/swift_test.go
+meta:
+  function_list:
+    - TestSwiftDefaultSharesVerifiedSnapshot
+    - TestSwiftDefaultUnavailableAndConflictingEvidence
+    - TestSwiftExactRelease
+    - TestSwiftRejectsInvalidCoordinatesBeforeHTTP
+    - TestSwiftRejectsUnverifiedRelease
+    - TestSwiftRejectsWrongRepositoryAndRedirects
+    - swiftClient
+    - swiftFixtureRef
+    - swiftFixtureRelease
+  import_files_list:
+    - errors
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - io
+    - net/http
+    - reflect
+    - strings
+    - testing
+  language: go

@@ -1,0 +1,22 @@
+locator: internal/listing/batch.go
+meta:
+  architecture_notes: Unsupported sources and unknown exact versions produce review outcomes without a remote check.
+  function_list:
+    - Enrich
+    - batchJobs
+    - enrich
+    - rowOutcome
+    - unchecked
+  import_files_list:
+    - context
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/check
+    - sync
+    - sync/atomic
+    - time
+  language: go
+  purpose: Apply release checks to distinct eligible dependencies while preserving every listed row.
+  responsibilities:
+    - Group equivalent package and version pairs into one check job.
+    - Run a bounded worker pool with per-check and batch deadlines.
+    - Attach each result to the rows that share it.

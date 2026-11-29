@@ -1,0 +1,23 @@
+locator: internal/cli/run_test.go
+meta:
+  function_list:
+    - TestCheckCLI
+    - TestCheckDefaultVersionAndAdvisoryOutput
+    - TestCheckInvalidUsageNeverCallsProviders
+    - TestCheckProjectDefaults
+    - TestInvalidProjectDefaultsBlockCheckAndKeepHelpAvailable
+    - TestOutputFailure
+    - TestRun
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - errors
+    - io
+    - net/http
+    - os
+    - reflect
+    - strings
+    - testing
+    - time
+  language: go

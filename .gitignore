@@ -39,3 +39,4 @@ build/
 .gomodcache/
 
 temp/
+/.gh-corkboard/

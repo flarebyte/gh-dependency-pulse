@@ -1,0 +1,10 @@
+locator: internal/provider/latest.go
+meta:
+  function_list: []
+  import_files_list:
+    - context
+    - github.com/flarebyte/gh-dependency-pulse/internal/evidence
+    - sync
+  language: go
+  method_list:
+    - clientLatestVersion

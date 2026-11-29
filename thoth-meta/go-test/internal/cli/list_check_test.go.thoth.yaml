@@ -1,0 +1,27 @@
+locator: internal/cli/list_check_test.go
+meta:
+  function_list:
+    - TestCheckedListCancellationPreservesStageResults
+    - TestCheckedListDeduplicatesReleasesAndLatest
+    - TestCheckedListHumanFormats
+    - TestCheckedListLimitCountsRowsAndFlushesPlainOutput
+    - TestCheckedListMapsOtherManifestAdapters
+    - TestCheckedListReportsProviderRateLimitsByStage
+    - TestCheckedPubListUsesHostedProviderForEligibleRows
+    - listCheckClock
+    - listCheckFixture
+  import_files_list:
+    - bufio
+    - bytes
+    - context
+    - encoding/json
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/listing
+    - io
+    - net/http
+    - reflect
+    - strings
+    - sync
+    - testing
+    - time
+  language: go

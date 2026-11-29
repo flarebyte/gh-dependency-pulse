@@ -1,0 +1,14 @@
+locator: internal/listing/cargo_version.go
+meta:
+  function_list:
+    - cargoComparator
+    - cargoCompare
+    - cargoExact
+    - cargoMatches
+    - cargoPrefix
+    - cargoVersionParts
+  import_files_list:
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - golang.org/x/mod/semver
+    - strings
+  language: go

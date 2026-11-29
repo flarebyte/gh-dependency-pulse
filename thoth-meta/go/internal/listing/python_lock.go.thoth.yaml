@@ -1,0 +1,22 @@
+locator: internal/listing/python_lock.go
+meta:
+  function_list:
+    - loadPythonLock
+    - pythonExtrasAgree
+    - pythonLockGroup
+    - pythonMarkersAgree
+    - pythonMetadataMatches
+    - pythonPublicSource
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - github.com/pelletier/go-toml/v2
+    - io/fs
+    - slices
+    - strings
+    - unicode/utf8
+  language: go
+  method_list:
+    - pythonLockEdgeextras
+    - pythonLocktarget
+    - pythonLockversion
