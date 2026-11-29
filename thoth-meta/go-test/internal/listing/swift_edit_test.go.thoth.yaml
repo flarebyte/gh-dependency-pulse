@@ -1,0 +1,15 @@
+locator: internal/listing/swift_edit_test.go
+meta:
+  function_list:
+    - TestPlanSwiftEditIdempotentRemoteSpellings
+    - TestPlanSwiftEditPreservesManifestBytes
+    - TestPlanSwiftEditRefusesAlternateOrSymlinkedManifest
+    - TestPlanSwiftEditRefusesUnsafeOrConflictingSources
+    - swiftEditFixture
+  import_files_list:
+    - bytes
+    - os
+    - path/filepath
+    - strings
+    - testing
+  language: go

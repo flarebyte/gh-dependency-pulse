@@ -3,13 +3,11 @@ meta:
   function_list:
     - gradleGit
     - gradlePreflight
-    - readGradleFile
   import_files_list:
     - bytes
     - context
     - errors
     - fmt
-    - io
     - os
     - os/exec
     - path/filepath

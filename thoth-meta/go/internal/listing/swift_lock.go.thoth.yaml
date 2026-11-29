@@ -1,6 +1,7 @@
 locator: internal/listing/swift_lock.go
 meta:
   function_list:
+    - VerifySwiftPin
     - loadSwiftLock
     - parseSwiftLock
     - swiftPackageIdentity

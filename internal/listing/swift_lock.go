@@ -179,3 +179,13 @@ func swiftRequirementMatches(kind, requirement, version string) bool {
 		return false
 	}
 }
+
+// VerifySwiftPin checks that SwiftPM resolved a unique exact source-control pin.
+func VerifySwiftPin(dir, canonicalURL, version string) bool {
+	resolved, err := loadSwiftLock(dir)
+	if err != nil {
+		return false
+	}
+	pin, _, _ := resolved.resolve(canonicalURL, "exact", version)
+	return pin != "" && pin == version
+}

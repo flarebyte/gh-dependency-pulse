@@ -38,7 +38,7 @@ Maven and Gradle checks take a group:artifact coordinate. Swift checks take a pu
 const installUsage = `Usage:
   gh dependency-pulse install <ecosystem> <package> [--version <exact>] [--min-age-days <days>]
 
-Installs through npm, Cargo, uv, Go, Dart Pub, or Gradle after the exact release passes its check.
+Installs through npm, Cargo, uv, Go, Dart Pub, Gradle, or SwiftPM after the exact release passes its check.
 `
 
 // Run executes the CLI and returns its process exit code.

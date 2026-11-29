@@ -5,14 +5,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 )
-
-const maxGradleInput = 10 << 20
 
 func gradlePreflight(ctx context.Context, dir string) (string, error) {
 	root, err := os.OpenRoot(dir)
@@ -39,7 +36,7 @@ func gradlePreflight(ctx context.Context, dir string) (string, error) {
 		return "", errors.New("Gradle installation requires the root of a Git working tree.")
 	}
 	for _, name := range wrapperPaths {
-		data, _, err := readGradleFile(root, name)
+		data, _, err := readRegularProjectFile(root, name)
 		if err != nil || len(data) == 0 {
 			return "", fmt.Errorf("Required Gradle wrapper file %s is missing, linked or unreadable.", name)
 		}
@@ -82,26 +79,4 @@ func gradleGit(ctx context.Context, dir string, stdin []byte, args ...string) ([
 		cmd.Stdin = bytes.NewReader(stdin)
 	}
 	return cmd.Output()
-}
-
-func readGradleFile(root *os.Root, path string) ([]byte, os.FileMode, error) {
-	path = filepath.FromSlash(path)
-	fi, err := root.Lstat(path)
-	if err != nil || !fi.Mode().IsRegular() {
-		return nil, 0, errors.New("Expected a regular Gradle file.")
-	}
-	file, err := root.Open(path)
-	if err != nil {
-		return nil, 0, err
-	}
-	defer file.Close()
-	opened, err := file.Stat()
-	if err != nil || !os.SameFile(fi, opened) {
-		return nil, 0, errors.New("Gradle file changed while opening it.")
-	}
-	data, err := io.ReadAll(io.LimitReader(file, maxGradleInput+1))
-	if err != nil || len(data) > maxGradleInput {
-		return nil, 0, errors.New("Could not read a bounded Gradle file.")
-	}
-	return data, fi.Mode().Perm(), nil
 }

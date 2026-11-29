@@ -55,6 +55,10 @@ func Resolve(id string) (Manager, bool) {
 		manager = Manager{executable: "gradlew",
 			setup:    "Restore the project Gradle wrapper from version control. Install a compatible JDK if Java is missing.",
 			setupURL: "https://docs.gradle.org/current/userguide/gradle_wrapper.html"}
+	case "swift":
+		manager = Manager{executable: "swift",
+			setup:    "Install the latest stable Swift toolchain using Swiftly. SwiftPM is included.",
+			setupURL: "https://www.swift.org/install/macos/"}
 	case "go":
 		manager = Manager{executable: "go",
 			setup:    "Install the latest stable Go macOS package for your Mac architecture.",

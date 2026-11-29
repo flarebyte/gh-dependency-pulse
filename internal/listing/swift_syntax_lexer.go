@@ -6,19 +6,20 @@ import (
 )
 
 type swiftToken struct {
-	kind byte
-	text string
-	end  int
+	kind        byte
+	text        string
+	end         int
+	start, stop int // source byte offsets, independent of the matching token index
 }
 
 func lexSwiftManifest(source string) ([]swiftToken, error) {
 	if !utf8.ValidString(source) {
 		return nil, errInvalidSwiftManifest
 	}
-	source = strings.TrimPrefix(source, "\uFEFF")
 	var tokens []swiftToken
 	var stack []int
-	for i := 0; i < len(source); {
+	prefix := len(source) - len(strings.TrimPrefix(source, "\uFEFF"))
+	for i := prefix; i < len(source); {
 		if source[i] == ' ' || source[i] == '\t' || source[i] == '\r' || source[i] == '\n' {
 			i++
 			continue
@@ -50,7 +51,7 @@ func lexSwiftManifest(source string) ([]swiftToken, error) {
 			if literal {
 				kind = 's'
 			}
-			tokens = append(tokens, swiftToken{kind: kind, text: value})
+			tokens = append(tokens, swiftToken{kind: kind, text: value, start: start, stop: end})
 			i = end
 			continue
 		}
@@ -59,7 +60,7 @@ func lexSwiftManifest(source string) ([]swiftToken, error) {
 			if end < 0 {
 				return nil, errInvalidSwiftManifest
 			}
-			tokens = append(tokens, swiftToken{kind: 'x'})
+			tokens = append(tokens, swiftToken{kind: 'x', start: start, stop: end})
 			i = end
 			continue
 		}
@@ -82,7 +83,7 @@ func lexSwiftManifest(source string) ([]swiftToken, error) {
 			stack = stack[:len(stack)-1]
 		case '.':
 			if strings.HasPrefix(source[start:], "...") || strings.HasPrefix(source[start:], "..<") {
-				tokens = append(tokens, swiftToken{kind: 'o', text: source[start : start+3]})
+				tokens = append(tokens, swiftToken{kind: 'o', text: source[start : start+3], start: start, stop: start + 3})
 				i = start + 3
 				continue
 			}
@@ -91,11 +92,11 @@ func lexSwiftManifest(source string) ([]swiftToken, error) {
 				for i < len(source) && swiftIdentifierByte(source[i]) {
 					i++
 				}
-				tokens = append(tokens, swiftToken{kind: 'i', text: source[start:i]})
+				tokens = append(tokens, swiftToken{kind: 'i', text: source[start:i], start: start, stop: i})
 				continue
 			}
 		}
-		tokens = append(tokens, swiftToken{kind: kind})
+		tokens = append(tokens, swiftToken{kind: kind, start: start, stop: i})
 	}
 	if len(stack) != 0 {
 		return nil, errInvalidSwiftManifest

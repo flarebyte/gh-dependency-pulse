@@ -42,6 +42,9 @@ func (m Manager) Run(ctx context.Context, name, version string, stdin io.Reader,
 		m.writeGuidance(stderr)
 		return 1
 	}
+	if m.executable == "swift" {
+		return runSwift(ctx, path, name, version, stdin, stdout, stderr)
+	}
 	executable, args, err := m.launchArgs(runtime.GOOS, path, name, version)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
