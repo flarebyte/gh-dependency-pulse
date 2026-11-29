@@ -7,6 +7,7 @@ meta:
     - TestCheckedListLimitCountsRowsAndFlushesPlainOutput
     - TestCheckedListMapsOtherManifestAdapters
     - TestCheckedListReportsProviderRateLimitsByStage
+    - TestCheckedPubListUsesHostedProviderForEligibleRows
     - listCheckClock
     - listCheckFixture
   import_files_list:

@@ -1,0 +1,28 @@
+locator: internal/listing/pub.go
+meta:
+  function_list:
+    - listPub
+    - parsePubDeclaration
+    - pubHostedDescriptor
+    - pubLockedVersion
+    - pubMatches
+    - pubPublicHost
+    - pubSection
+    - pubUniqueLabels
+    - pubWarning
+    - readPubYAML
+  import_files_list:
+    - cuelang.org/go/cue/ast
+    - cuelang.org/go/cue/cuecontext
+    - cuelang.org/go/encoding/yaml
+    - errors
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - golang.org/x/mod/semver
+    - io/fs
+    - os
+    - path/filepath
+    - slices
+    - strings
+    - unicode/utf8
+  language: go

@@ -16,13 +16,15 @@ gh dependency-pulse install npm is-number --version 7.0.0
 
 Dart Pub checks use the public pub.dev catalog. Dart installs require the public default host. Dart may reuse the source of an existing lockfile entry.
 
-List direct npm, Go, Python, or Cargo dependencies from the current directory. The listing works offline by default and reports where each exact version came from. Use `--check` to add release verdicts for up to 50 direct dependency rows.
+List direct npm, Go, Python, Cargo, Dart Pub, or Maven dependencies from the current directory. The listing works offline by default and reports where each exact version came from. Use `--check` to add release verdicts for up to 50 direct dependency rows.
 
 ```sh
 gh dependency-pulse list npm --format json
 gh dependency-pulse list go --format table
 gh dependency-pulse list python --format table
 gh dependency-pulse list cargo --format json
+gh dependency-pulse list dart --format table
+gh dependency-pulse list maven --format json
 gh dependency-pulse list npm --check --format table
 ```
 

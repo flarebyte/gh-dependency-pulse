@@ -1,0 +1,9 @@
+locator: internal/listing/maven_properties.go
+meta:
+  function_list:
+    - expandMavenProperty
+    - mavenProperties
+    - mavenResolve
+  import_files_list:
+    - strings
+  language: go

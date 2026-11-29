@@ -47,6 +47,8 @@ var readers = map[string]func(string) (Result, error){
 	"go":    listGo,
 	"pypi":  listPython,
 	"cargo": listCargo,
+	"pub":   listPub,
+	"maven": listMaven,
 }
 
 // Supports reports whether the adapter can list a local manifest.

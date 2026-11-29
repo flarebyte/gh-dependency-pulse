@@ -1,0 +1,18 @@
+locator: internal/listing/maven.go
+meta:
+  function_list:
+    - decodeMavenPOM
+    - listMaven
+    - mavenDisplay
+    - mavenField
+    - mavenProjectName
+    - mavenPublicRepositories
+    - mavenRow
+  import_files_list:
+    - bytes
+    - encoding/xml
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - io
+    - strings
+  language: go

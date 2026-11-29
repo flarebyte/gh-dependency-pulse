@@ -290,6 +290,11 @@ func TestCheckedListMapsOtherManifestAdapters(t *testing.T) {
 			"PYPI", "PyPI", "typing-extensions", "4.12.2"},
 		{"rust", "Cargo.toml", "[package]\nname = \"example\"\nversion = \"0.1.0\"\n[dependencies]\nserde = \"=1.0.203\"\n",
 			"CARGO", "crates.io", "serde", "1.0.203"},
+		{"mvn", "pom.xml", `<project xmlns="http://maven.apache.org/POM/4.0.0">
+			<properties><sample.version>3.17.0</sample.version></properties>
+			<dependencies><dependency><groupId>org.example</groupId><artifactId>sample</artifactId>
+			<version>${sample.version}</version><scope>runtime</scope></dependency></dependencies>
+			</project>`, "MAVEN", "Maven", "org.example:sample", "3.17.0"},
 	} {
 		t.Run(tc.selector, func(t *testing.T) {
 			dir := t.TempDir()
@@ -331,5 +336,46 @@ func TestCheckedListMapsOtherManifestAdapters(t *testing.T) {
 				t.Fatalf("exit=%d stdout=%s stderr=%s paths=%v JSON error=%v", code, &stdout, &stderr, paths, err)
 			}
 		})
+	}
+}
+
+func TestCheckedPubListUsesHostedProviderForEligibleRows(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	t.Setenv("PATH", "")
+	writeListFixture(t, dir, "pubspec.yaml", `name: test_project
+dependencies:
+  example: 1.2.3
+  local:
+    path: ../not-read
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+`)
+	for _, selector := range []string{"dart", "pub"} {
+		var stdout, stderr bytes.Buffer
+		var calls []string
+		transport := pubTransport(t, pubDated, pubDated, "{}", &calls)
+		code := run(context.Background(), []string{"list", selector, "--check", "--format", "json"}, nil,
+			&stdout, &stderr, transport, pubTestClock)
+		var result listing.Result
+		err := json.Unmarshal(stdout.Bytes(), &result)
+		if code != 1 || err != nil || stderr.Len() != 0 || result.Ecosystem != "pub" || !result.Complete ||
+			!reflect.DeepEqual(listPackages(result), []string{"example", "flutter_test", "local"}) ||
+			!reflect.DeepEqual(calls, []string{"pub", "osv"}) {
+			t.Fatalf("selector=%s exit=%d out=%s err=%s calls=%v JSON error=%v", selector, code, &stdout, &stderr, calls, err)
+		}
+		if row := result.Packages[0]; row.Status != "pass" || row.Version == nil || *row.Version != "1.2.3" {
+			t.Fatalf("hosted check failed: %+v", row)
+		}
+		for _, row := range result.Packages[1:] {
+			if row.Status != "review" || !reflect.DeepEqual(row.Reasons, []string{"UNSUPPORTED_SOURCE"}) ||
+				row.Version != nil || row.NativeScope == nil {
+				t.Fatalf("unsupported source row was not retained: %+v", row)
+			}
+		}
+		if strings.Contains(stdout.String(), "../not-read") {
+			t.Fatal("output disclosed private source details")
+		}
 	}
 }
