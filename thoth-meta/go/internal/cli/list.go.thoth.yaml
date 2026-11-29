@@ -1,0 +1,15 @@
+locator: internal/cli/list.go
+meta:
+  function_list:
+    - runList
+  import_files_list:
+    - context
+    - errors
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - github.com/flarebyte/gh-dependency-pulse/internal/listing
+    - github.com/flarebyte/gh-dependency-pulse/internal/projectconfig
+    - github.com/spf13/cobra
+    - io
+    - os
+  language: go

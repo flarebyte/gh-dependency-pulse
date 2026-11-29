@@ -1,0 +1,11 @@
+locator: internal/listing/gomod.go
+meta:
+  function_list:
+    - goReplacements
+    - listGo
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - golang.org/x/mod/modfile
+    - golang.org/x/mod/module
+  language: go

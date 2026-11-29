@@ -1,0 +1,14 @@
+locator: internal/cli/list_render.go
+meta:
+  function_list:
+    - listCell
+    - listCells
+    - renderList
+  import_files_list:
+    - encoding/json
+    - fmt
+    - github.com/flarebyte/gh-dependency-pulse/internal/listing
+    - io
+    - strings
+    - text/tabwriter
+  language: go

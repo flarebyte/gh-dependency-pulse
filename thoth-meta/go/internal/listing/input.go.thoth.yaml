@@ -1,0 +1,12 @@
+locator: internal/listing/input.go
+meta:
+  function_list:
+    - readInput
+  import_files_list:
+    - errors
+    - fmt
+    - io
+    - io/fs
+    - os
+    - path/filepath
+  language: go

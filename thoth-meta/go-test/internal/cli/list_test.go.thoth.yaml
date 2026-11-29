@@ -1,0 +1,25 @@
+locator: internal/cli/list_test.go
+meta:
+  function_list:
+    - TestListEmptyPartialAndInvalidOutcomes
+    - TestListRejectsExternalPrimaryLink
+    - TestListRejectsInvalidUsageAndMissingLocalManifest
+    - TestOfflineListMixedProject
+    - listJSON
+    - listPackages
+    - offlineListTransport
+    - writeListFixture
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - github.com/flarebyte/gh-dependency-pulse/internal/listing
+    - net/http
+    - os
+    - path/filepath
+    - reflect
+    - runtime
+    - strings
+    - testing
+    - time
+  language: go

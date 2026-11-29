@@ -1,0 +1,15 @@
+locator: internal/listing/listing.go
+meta:
+  function_list:
+    - Read
+    - asciiLetterOrDigit
+    - displayPackage
+    - displayRequirement
+    - text
+    - value
+  import_files_list:
+    - cmp
+    - fmt
+    - slices
+    - strings
+  language: go

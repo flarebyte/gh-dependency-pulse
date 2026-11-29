@@ -22,6 +22,7 @@ import (
 const usage = `Usage:
   gh dependency-pulse check <ecosystem> <package> [--version <exact>] [--min-age-days <days>] [--format markdown|json] [--json]
   gh dependency-pulse install <ecosystem> <package> [--version <exact>] [--min-age-days <days>]
+  gh dependency-pulse list <ecosystem> [--format markdown|json|table]
   gh dependency-pulse --help
   gh dependency-pulse --version
 `
@@ -60,6 +61,8 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	switch args[0] {
 	case "check", "install":
 		return runPackageCommand(ctx, args, stdin, stdout, stderr, transport, now)
+	case "list":
+		return runList(ctx, args[1:], stdout, stderr)
 	default:
 		io.WriteString(stderr, "unsupported command or arguments; use --help\n")
 		return 2
