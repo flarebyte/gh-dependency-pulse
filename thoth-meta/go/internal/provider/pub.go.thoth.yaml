@@ -15,3 +15,7 @@ meta:
     - pubListingexactRecord
     - pubRecordmatches
     - pubpackageListing
+  purpose: Translate hosted Dart package records into release evidence.
+  responsibilities:
+    - Select the default or requested exact version from the public pub.dev response.
+    - Match package and version fields against the hosted package listing and carry publication time and retraction evidence.

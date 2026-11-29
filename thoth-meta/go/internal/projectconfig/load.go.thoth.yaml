@@ -1,5 +1,6 @@
 locator: internal/projectconfig/load.go
 meta:
+  architecture_notes: The configuration schema is closed. Command flags override loaded defaults in the CLI.
   function_list:
     - Load
     - decode
@@ -16,3 +17,7 @@ meta:
     - path/filepath
     - unicode/utf8
   language: go
+  purpose: Load the nearest applicable project policy defaults.
+  responsibilities:
+    - Search through the nearest Git boundary or restrict discovery to the current directory outside a Git project.
+    - Validate the first configuration found and apply built-in defaults to omitted settings.

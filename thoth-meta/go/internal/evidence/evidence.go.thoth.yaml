@@ -1,8 +1,13 @@
 locator: internal/evidence/evidence.go
 meta:
+  architecture_notes: Provider adapters translate their payloads into these types before the check service evaluates them.
   function_list: []
   import_files_list:
     - errors
     - fmt
     - time
   language: go
+  purpose: Define normalized release and advisory evidence shared by readers and policy.
+  responsibilities:
+    - Represent package identity, release facts, and advisory pages.
+    - Provide common error classifications for metadata and advisory reads.

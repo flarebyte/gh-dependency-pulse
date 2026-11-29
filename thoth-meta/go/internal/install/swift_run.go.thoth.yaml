@@ -1,5 +1,6 @@
 locator: internal/install/swift_run.go
 meta:
+  architecture_notes: The pin verifies the recorded identity and version. Native configuration governs transport.
   function_list:
     - runSwift
     - swiftResolutionPreflight
@@ -12,3 +13,7 @@ meta:
     - os
     - path/filepath
   language: go
+  purpose: Coordinate a checked SwiftPM install and verify the resolved pin.
+  responsibilities:
+    - Plan and apply the exact manifest declaration after checking local resolution prerequisites.
+    - Run SwiftPM resolution and verify the recorded pin against the checked repository and version.

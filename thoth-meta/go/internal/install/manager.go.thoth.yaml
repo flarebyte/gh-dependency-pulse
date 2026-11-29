@@ -12,3 +12,8 @@ meta:
   method_list:
     - managerValidateEnvironment
     - managerValidateOperand
+  purpose: Describe supported native package managers and their exact-version inputs.
+  responsibilities:
+    - Resolve a manager with its command arguments or manifest workflow.
+    - Validate native operands and known environment prerequisites.
+    - Provide setup guidance for missing tools.

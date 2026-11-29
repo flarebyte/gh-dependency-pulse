@@ -1,5 +1,6 @@
 locator: internal/provider/depsdev.go
 meta:
+  architecture_notes: The same adapter handles every descriptor backed by a deps.dev system.
   function_list:
     - NewDepsDev
   import_files_list:
@@ -14,3 +15,7 @@ meta:
     - depsDevExactRelease
     - depsDevmatches
     - depsDevpackageURL
+  purpose: Translate deps.dev metadata into the shared release evidence.
+  responsibilities:
+    - Select a provider default from the package response.
+    - Verify returned package and version keys and map publication and deprecation fields.

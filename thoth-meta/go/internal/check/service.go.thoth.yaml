@@ -1,5 +1,6 @@
 locator: internal/check/service.go
 meta:
+  architecture_notes: Reader interfaces keep provider-specific transport outside the check service. The result describes direct-package coverage.
   function_list: []
   import_files_list:
     - context
@@ -11,3 +12,8 @@ meta:
   method_list:
     - serviceRun
     - servicedefaultVersion
+  purpose: Evaluate one package release using normalized metadata and advisory evidence.
+  responsibilities:
+    - Resolve and validate a default version when no exact version was requested.
+    - Combine exact release metadata and advisory coverage into a verdict.
+    - Keep informational latest-version lookup separate from the checked version.

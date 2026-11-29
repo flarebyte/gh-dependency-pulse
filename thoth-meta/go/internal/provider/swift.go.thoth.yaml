@@ -1,5 +1,6 @@
 locator: internal/provider/swift.go
 meta:
+  architecture_notes: The latest published release supplies the default candidate. Repository and release evidence use GitHub REST.
   function_list:
     - NewSwift
     - swiftEqualASCII
@@ -25,3 +26,8 @@ meta:
     - swiftread
     - swiftselectTag
     - swiftverifyRepo
+  purpose: Verify Swift release evidence against a public GitHub repository.
+  responsibilities:
+    - Verify repository identity and visibility.
+    - Require one matching bare or v-prefixed version tag for an exact lookup.
+    - Verify the corresponding published GitHub release and report its publication time.

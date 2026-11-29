@@ -1,5 +1,6 @@
 locator: internal/install/gradle_run.go
 meta:
+  architecture_notes: A wrapper startup failure can restore the adapter edit. The native tool owns changes after launch.
   function_list: []
   import_files_list:
     - context
@@ -12,3 +13,7 @@ meta:
   language: go
   method_list:
     - managerrunGradle
+  purpose: Coordinate a checked Gradle install in a supported Kotlin project.
+  responsibilities:
+    - Check wrapper prerequisites and serialize edits with an install lock.
+    - Apply the planned strict dependency edit and invoke the targeted Gradle resolution task.

@@ -10,3 +10,7 @@ meta:
     - resultapplyReleaseStatus
     - resultfail
     - resultreview
+  purpose: Apply shared release-age and release-status policy.
+  responsibilities:
+    - Derive whole-day release age when publication time is usable.
+    - Escalate verdicts from pass to review or fail without downgrading an existing failure.

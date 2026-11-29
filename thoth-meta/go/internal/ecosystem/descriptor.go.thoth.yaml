@@ -1,5 +1,6 @@
 locator: internal/ecosystem/descriptor.go
 meta:
+  architecture_notes: Kotlin and Java share Maven check identity while retaining different install managers and listing readers.
   function_list:
     - Resolve
     - mavenDescriptor
@@ -10,3 +11,7 @@ meta:
     - descriptorExactVersion
     - descriptorPackageName
     - descriptorValidRelease
+  purpose: Define the identities shared by check, install, and list.
+  responsibilities:
+    - Resolve aliases to canonical ecosystems, managers, and manifest readers.
+    - Provide ecosystem-specific normalization and validation for package names and exact versions.

@@ -1,5 +1,6 @@
 locator: internal/cli/run.go
 meta:
+  architecture_notes: The CLI wires the metadata and advisory readers into the check service. The install manager owns native invocation.
   function_list:
     - Run
     - RunContext
@@ -28,3 +29,8 @@ meta:
   method_list:
     - packageOptionscheckFormat
     - packageOptionsprepareCheck
+  purpose: Orchestrate release checks and checked native installs.
+  responsibilities:
+    - Resolve the selector and validate package coordinates and flags.
+    - Apply project defaults and run the shared release check.
+    - Render the check result or pass a successful exact release to the install manager.

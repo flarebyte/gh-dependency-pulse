@@ -8,3 +8,7 @@ meta:
     - os
     - os/signal
   language: go
+  purpose: Connect the command line to process streams and interrupt cancellation.
+  responsibilities:
+    - Pass command arguments and standard streams to the CLI.
+    - Exit with the status returned by the CLI.

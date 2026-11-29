@@ -1,5 +1,6 @@
 locator: internal/cli/list.go
 meta:
+  architecture_notes: Plain listing is offline. The checked path enriches the same listing result.
   function_list:
     - checkListing
     - runList
@@ -22,3 +23,8 @@ meta:
   language: go
   method_list:
     - batchMetadataDefaultVersion
+  purpose: Orchestrate dependency listing and optional release checks for listed rows.
+  responsibilities:
+    - Load the selected manifest through its listing adapter.
+    - Apply command defaults and render the listing.
+    - Enforce the row limit before starting remote enrichment.

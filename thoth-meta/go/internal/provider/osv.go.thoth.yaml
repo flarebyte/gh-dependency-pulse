@@ -1,5 +1,6 @@
 locator: internal/provider/osv.go
 meta:
+  architecture_notes: Advisory collection and verdict policy live in the check package.
   function_list: []
   import_files_list:
     - context
@@ -10,3 +11,7 @@ meta:
   language: go
   method_list:
     - clientAdvisoryPage
+  purpose: Read one page of OSV advisory evidence for an exact package version.
+  responsibilities:
+    - Build an OSV query using the ecosystem and advisory package name.
+    - Return decoded records and the continuation token, preserving recoverable records alongside a decode error.
