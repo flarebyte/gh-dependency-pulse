@@ -3,13 +3,11 @@ name: Build
 on:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      release_tag:
-        type: string
-        required: true
     outputs:
       artifact_id:
         value: ${{ jobs.build.outputs.artifact_id }}
+      release_tag:
+        value: ${{ jobs.build.outputs.release_tag }}
 
 permissions:
   contents: read
@@ -21,6 +19,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      release_tag: ${{ steps.version.outputs.release_tag }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -28,8 +27,6 @@ jobs:
           persist-credentials: false
       - name: Read project version
         id: version
-        env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
         shell: bash
         run: |
           version=$(sed -n 's/^version:[[:blank:]]*//p' main.project.yaml)
@@ -37,11 +34,7 @@ jobs:
             echo 'Expected one version in major.minor.patch format in main.project.yaml.' >&2
             exit 1
           fi
-          if [[ -n "$RELEASE_TAG" && "$RELEASE_TAG" != "v$version" ]]; then
-            echo "The release tag must match main.project.yaml (v$version)." >&2
-            exit 1
-          fi
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          printf 'version=%s\nrelease_tag=v%s\n' "$version" "$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           # Use the same patched toolchain as gh-arrow's release workflow.

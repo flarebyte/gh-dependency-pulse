@@ -2,11 +2,6 @@ name: Manual release
 
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Release tag matching main.project.yaml (for example v0.1.0)
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -21,26 +16,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require the default branch and a version tag
+      - name: Require the default branch
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          RELEASE_TAG: ${{ inputs.tag }}
         shell: bash
         run: |
           if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
             echo 'Run the release workflow from the default branch.' >&2
             exit 1
           fi
-          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo 'Use a release tag in vMAJOR.MINOR.PATCH format.' >&2
-            exit 1
-          fi
 
   build:
     needs: preflight
     uses: ./.github/workflows/build.yml
-    with:
-      release_tag: ${{ inputs.tag }}
 
   draft:
     name: Create draft GitHub release
@@ -54,11 +42,13 @@ jobs:
         with:
           artifact-ids: ${{ needs.build.outputs.artifact_id }}
           path: release-assets
+          # Downloading by ID otherwise adds an artifact-name subdirectory.
+          merge-multiple: true
       - name: Verify assets and create draft for review
         working-directory: release-assets
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
         shell: bash
         run: |
           assets=(
@@ -76,4 +66,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --draft
       - name: Explain draft recovery
         if: failure()
-        run: echo 'If the version tag was created or a draft exists, inspect both before retrying or publishing. See the release steps in README.md.'
+        run: echo 'If the version tag was created or a draft exists, inspect both before retrying or publishing. See doc/release.md#recover-a-draft.'
