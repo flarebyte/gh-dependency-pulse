@@ -43,12 +43,13 @@ type Row struct {
 }
 
 var readers = map[string]func(string) (Result, error){
-	"npm":   listNPM,
-	"go":    listGo,
-	"pypi":  listPython,
-	"cargo": listCargo,
-	"pub":   listPub,
-	"maven": listMaven,
+	"npm":    listNPM,
+	"go":     listGo,
+	"pypi":   listPython,
+	"cargo":  listCargo,
+	"pub":    listPub,
+	"maven":  listMaven,
+	"gradle": listGradle,
 }
 
 // Supports reports whether the adapter can list a local manifest.
@@ -98,7 +99,7 @@ func displayRequirement(raw string) *string {
 	// Registry pins, ranges and tags can be printed. Locators and credentials
 	// may contain arbitrary source details.
 	if len(raw) > 256 || strings.ContainsFunc(raw, func(r rune) bool {
-		return !asciiLetterOrDigit(r) && !strings.ContainsRune(" .,-+_*~=^<>|", r)
+		return !asciiLetterOrDigit(r) && !strings.ContainsRune(" .,-+_*~=^<>|[]()", r)
 	}) {
 		return text("[unsupported source]")
 	}

@@ -1,0 +1,11 @@
+locator: internal/listing/gradle_syntax_test.go
+meta:
+  function_list:
+    - TestGradleSyntaxAlternateRootRepositories
+    - TestGradleSyntaxComputationsAndSources
+    - TestGradleSyntaxRejectsMalformedInput
+    - TestGradleSyntaxRootDeclarations
+  import_files_list:
+    - reflect
+    - testing
+  language: go

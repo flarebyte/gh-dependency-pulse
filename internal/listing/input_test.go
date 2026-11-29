@@ -69,3 +69,39 @@ func TestReadInputConfinesSymlinks(t *testing.T) {
 		}
 	}
 }
+
+func TestReadInputConfinesGradleCatalogPath(t *testing.T) {
+	const catalog = "gradle/libs.versions.toml"
+	parent := t.TempDir()
+	dir := filepath.Join(parent, "project")
+	catalogDir := filepath.Join(dir, "gradle")
+	if err := os.MkdirAll(catalogDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, catalog), []byte("[versions]"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if data, err := readInput(dir, catalog); err != nil || string(data) != "[versions]" {
+		t.Fatalf("local catalog = %q, %v", data, err)
+	}
+	external := filepath.Join(parent, "external")
+	if err := os.Mkdir(external, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(external, "libs.versions.toml"), []byte("[versions]"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	other := filepath.Join(parent, "linked-project")
+	if err := os.Mkdir(other, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("../external", filepath.Join(other, "gradle")); err != nil {
+		if runtime.GOOS == "windows" {
+			t.Skipf("symlinks unavailable: %v", err)
+		}
+		t.Fatal(err)
+	}
+	if _, err := readInput(other, catalog); err == nil || errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("catalog through external link has wrong error: %v", err)
+	}
+}

@@ -1,0 +1,11 @@
+locator: internal/listing/gradle_catalog_test.go
+meta:
+  function_list:
+    - TestGradleCatalogResolve
+    - TestInvalidGradleCatalog
+    - TestLoadGradleCatalog
+  import_files_list:
+    - os
+    - path/filepath
+    - testing
+  language: go

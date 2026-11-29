@@ -1,0 +1,18 @@
+locator: internal/cli/gradle_list_test.go
+meta:
+  function_list:
+    - TestCheckedGradleListRejectsUnverifiedDeclarations
+    - TestGradleListAmbiguousAndComputedInputs
+    - TestGradleListSelectsDSLAndConfinedEvidence
+  import_files_list:
+    - bytes
+    - context
+    - encoding/json
+    - github.com/flarebyte/gh-dependency-pulse/internal/listing
+    - os
+    - path/filepath
+    - reflect
+    - strings
+    - testing
+    - time
+  language: go

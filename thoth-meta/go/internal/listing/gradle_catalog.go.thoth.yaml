@@ -1,0 +1,15 @@
+locator: internal/listing/gradle_catalog.go
+meta:
+  function_list:
+    - loadGradleCatalog
+    - normalizeGradleAlias
+    - parseGradleCatalog
+  import_files_list:
+    - errors
+    - github.com/flarebyte/gh-dependency-pulse/internal/ecosystem
+    - github.com/pelletier/go-toml/v2
+    - io/fs
+    - regexp
+    - strings
+    - unicode/utf8
+  language: go

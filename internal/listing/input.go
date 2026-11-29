@@ -11,10 +11,11 @@ import (
 
 const maxInputBytes = 10 << 20
 
-// readInput accepts one conventional filename and confines symlink resolution
+// readInput accepts conventional manifest paths and confines symlink resolution
 // to the invocation directory. Only an absent entry is eligible for fallback.
 func readInput(dir, name string) ([]byte, error) {
-	if name == "" || name == "." || name == ".." || filepath.Base(name) != name {
+	if name == "" || name == "." || name == ".." ||
+		(filepath.Base(name) != name && name != "gradle/libs.versions.toml") {
 		return nil, errors.New("invalid manifest filename")
 	}
 	root, err := os.OpenRoot(dir)
@@ -22,21 +23,22 @@ func readInput(dir, name string) ([]byte, error) {
 		return nil, errors.New("cannot open the invocation directory")
 	}
 	defer root.Close()
-	if _, err := root.Lstat(name); err != nil {
+	path := filepath.FromSlash(name)
+	if _, err := root.Lstat(path); err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, fmt.Errorf("%s was not found: %w", name, fs.ErrNotExist)
 		}
 		return nil, fmt.Errorf("cannot inspect %s", name)
 	}
 
-	info, err := root.Stat(name)
+	info, err := root.Stat(path)
 	if err != nil || !info.Mode().IsRegular() {
 		return nil, fmt.Errorf("%s is not a readable local regular file", name)
 	}
 	if info.Size() > maxInputBytes {
 		return nil, fmt.Errorf("%s exceeds the manifest size limit", name)
 	}
-	f, err := root.Open(name)
+	f, err := root.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("cannot open %s", name)
 	}

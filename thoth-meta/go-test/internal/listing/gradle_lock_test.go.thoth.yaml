@@ -1,0 +1,12 @@
+locator: internal/listing/gradle_lock_test.go
+meta:
+  function_list:
+    - TestGradleLockConfigurationMatching
+    - TestGradleLockInvalidInput
+    - TestGradleRangeEvidence
+    - TestLoadGradleLock
+  import_files_list:
+    - os
+    - path/filepath
+    - testing
+  language: go

@@ -22,7 +22,7 @@ import (
 const listUsage = `Usage:
   gh dependency-pulse list <ecosystem> [--check [--min-age-days <days>]] [--format markdown|json|table]
 
-Lists direct npm, Go, Python, Cargo, Dart Pub, or Maven dependencies from the current directory.
+Lists direct npm, Go, Python, Cargo, Dart Pub, Maven, or Gradle dependencies from the current directory.
 `
 
 func runList(ctx context.Context, args []string, stdout, stderr io.Writer, transport http.RoundTripper, now func() time.Time) int {

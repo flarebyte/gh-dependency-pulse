@@ -295,6 +295,8 @@ func TestCheckedListMapsOtherManifestAdapters(t *testing.T) {
 			<dependencies><dependency><groupId>org.example</groupId><artifactId>sample</artifactId>
 			<version>${sample.version}</version><scope>runtime</scope></dependency></dependencies>
 			</project>`, "MAVEN", "Maven", "org.example:sample", "3.17.0"},
+		{"kotlin", "build.gradle.kts", `dependencies { implementation("org.example:sample:3.17.0") }`,
+			"MAVEN", "Maven", "org.example:sample", "3.17.0"},
 	} {
 		t.Run(tc.selector, func(t *testing.T) {
 			dir := t.TempDir()

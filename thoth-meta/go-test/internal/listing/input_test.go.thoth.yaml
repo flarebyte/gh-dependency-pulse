@@ -2,6 +2,7 @@ locator: internal/listing/input_test.go
 meta:
   function_list:
     - TestReadInputBounds
+    - TestReadInputConfinesGradleCatalogPath
     - TestReadInputConfinesSymlinks
   import_files_list:
     - errors
