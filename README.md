@@ -2,16 +2,16 @@
 
 Use this GitHub CLI extension to check public dependency releases before adding them to a project. Run `gh dependency-pulse check` for a release verdict, `list` to inspect direct dependencies offline, and `install` to hand an exact passing release to the project's package manager.
 
-## Quick start
+![Pulse Check](./dependency-pulse-hero.jpg)
 
-From a development checkout with Go 1.24.1 or later, build the executable:
+## Install the extension
+
+Use GitHub CLI to install a published release and confirm the version.
 
 ```sh
-go build -o ./build/gh-dependency-pulse ./cmd/gh-dependency-pulse
-./build/gh-dependency-pulse --help
+gh extension install flarebyte/gh-dependency-pulse
+gh dependency-pulse --version
 ```
-
-Use `gh dependency-pulse` in the examples below if the extension is installed, or invoke the built executable by its path.
 
 ## Check a release
 
@@ -63,61 +63,8 @@ format: "json"
 
 In a Git checkout, the CLI searches from the current directory up to the Git root for the nearest config. Outside Git, it checks the current directory. Explicit flags override file defaults.
 
-## Develop and maintain
+## Further reading
 
-The [specification](doc/design/gh-dependency-pulse.md) defines CLI behavior and implementation boundaries. Its [Flyb source](doc/design-meta/app.cue) assembles the CSV inputs in `doc/design-meta/examples`. From the repository root, validate and regenerate the specification after changing those inputs.
-
-```sh
-flyb validate --config doc/design-meta
-flyb generate markdown --config doc/design-meta
-```
-
-The [language support matrix](doc/design-meta/examples/language-support.csv) records required and optional check/install support for 20 languages, with separate adapter effort estimates.
-
-Repository settings are managed by [`.gh-flarebyte.cue`](.gh-flarebyte.cue) using gh-flarebyte.
-
-```sh
-gh flarebyte config validate
-gh flarebyte repo audit
-# Apply intentional settings changes to GitHub:
-gh flarebyte repo update
-```
-
-gh-flarebyte is used locally for development and repository administration. No GitHub Actions workflow is required for these local commands.
-
-With Go 1.24.1 or later and gh-flarebyte installed, run from the repository root:
-
-```sh
-gh flarebyte test
-gh flarebyte lint
-gh flarebyte build
-go run ./cmd/gh-dependency-pulse --help
-```
-
-Local build artifacts and checksums are written under `build/` for the targets in `.gh-flarebyte.cue`.
-
-For code navigation, start at [the executable entry point](cmd/gh-dependency-pulse) and [command dispatch](internal/cli). The [check service](internal/check) evaluates evidence from [provider adapters](internal/provider). The [listing adapters](internal/listing) read manifests and lockfiles, and the [install adapters](internal/install) delegate checked releases to native managers.
-
-[Thoth metadata](thoth-meta/go) maps Go files to imports, symbols, and curated notes on key responsibilities and boundaries. Refresh the generated fields with `gh flarebyte meta`.
-
-## Build and release
-
-Run the [Build workflow](.github/workflows/build.yml) in GitHub Actions to test the code and download the binaries and checksums. It builds for Linux amd64, macOS arm64, and Windows amd64.
-
-To release, merge the intended version in [`main.project.yaml`](main.project.yaml) to the default branch. Run the [Manual release workflow](.github/workflows/release.yml) on that branch with the matching tag, such as `v0.1.0`. The workflow tests and builds that commit, then attaches the artifacts to a draft release. Review the draft on GitHub and publish it manually.
-
-From the repository checkout, the equivalent GitHub CLI commands are:
-
-```sh
-gh workflow run build.yml
-gh workflow run release.yml --ref main -f tag=v0.1.0
-```
-
-If draft creation or asset upload fails after the tag is created, check that the tag points to the workflow's tested commit. Use that run's artifacts and checksums to complete the draft under the existing tag. A new release run requires an unused tag.
-
-Once the release is published, install it with GitHub CLI:
-
-```sh
-gh extension install flarebyte/gh-dependency-pulse
-gh dependency-pulse --version
-```
+- [Contributing](CONTRIBUTING.md) covers building from source, local checks, and repository maintenance.
+- [Release guide](doc/release.md) covers GitHub Actions builds and publishing.
+- The [specification](doc/design/gh-dependency-pulse.md) defines CLI behavior and implementation boundaries.
